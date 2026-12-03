@@ -98,7 +98,7 @@ export function actualizarVariante(
   id: number,
   datos: {
     nombre?: string;
-    descripcion?: string | null;  
+    descripcion?: string | null;
     precioBase?: number;
     bajoPedido?: boolean;
     activo?: boolean;

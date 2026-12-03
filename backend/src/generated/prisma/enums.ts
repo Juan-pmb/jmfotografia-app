@@ -19,3 +19,14 @@ export const CategoriaProducto = {
 } as const
 
 export type CategoriaProducto = (typeof CategoriaProducto)[keyof typeof CategoriaProducto]
+
+
+export const EstadoPedido = {
+  RECIBIDO: 'RECIBIDO',
+  EN_PRODUCCION: 'EN_PRODUCCION',
+  LISTO_PARA_ENTREGAR: 'LISTO_PARA_ENTREGAR',
+  ENTREGADO: 'ENTREGADO',
+  CANCELADO: 'CANCELADO'
+} as const
+
+export type EstadoPedido = (typeof EstadoPedido)[keyof typeof EstadoPedido]

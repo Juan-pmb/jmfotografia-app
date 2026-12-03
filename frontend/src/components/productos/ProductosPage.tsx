@@ -1,6 +1,7 @@
 //ProductosPage.tsx
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./ProductosPage.css";
+import { useBloqueoScrollModal } from "../../hooks/useBloqueoScrollModal";
 import {
   obtenerProductos,
   crearProducto,
@@ -41,6 +42,10 @@ export default function ProductosPage() {
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
 
+  const [paginaActual, setPaginaActual] = useState(1);
+
+  const REGISTROS_POR_PAGINA = 4;
+
   const [modalProducto, setModalProducto] = useState(false);
   const [productoEditar, setProductoEditar] = useState<Producto | null>(null);
   const [nombre, setNombre] = useState("");
@@ -55,6 +60,18 @@ export default function ProductosPage() {
   const [descripcion, setDescripcion] = useState("");
   const [precio, setPrecio] = useState("");
   const [bajoPedido, setBajoPedido] = useState(false);
+
+  //cambiar estado de producto
+  const [confirmacionEstadoAbierta, setConfirmacionEstadoAbierta] = useState(false);
+  const [productoPendiente, setProductoPendiente] = useState<Producto | null>(null);
+  const [cambiandoEstado, setCambiandoEstado] = useState(false);
+
+  // Bloqueo global del scroll cuando se abre cualquier modal
+useBloqueoScrollModal(
+    modalProducto ||
+    Boolean(productoVariantes) ||
+    confirmacionEstadoAbierta
+);
 
   const cargarProductos = useCallback(async () => {
     setCargando(true);
@@ -95,6 +112,21 @@ export default function ProductosPage() {
       return coincideTexto && coincideCategoria && coincideEstado;
     });
   }, [productos, busqueda, categoria, estado]);
+
+
+  // Calcular el total de páginas y los índices para la paginación
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(productosFiltrados.length / REGISTROS_POR_PAGINA)
+  );
+
+  const indiceInicial = (paginaActual - 1) * REGISTROS_POR_PAGINA;
+  const indiceFinal = indiceInicial + REGISTROS_POR_PAGINA;
+
+  const productosPaginados = productosFiltrados.slice(
+    indiceInicial,
+    indiceFinal
+  );
 
   const totalVariantes = productos.reduce(
     (total, producto) => total + producto.variantes.length,
@@ -149,20 +181,35 @@ export default function ProductosPage() {
     }
   };
 
-  const cambiarEstadoProducto = async (producto: Producto) => {
-    const accion = producto.activo ? "desactivar" : "activar";
+  const cambiarEstadoProducto = (producto: Producto) => {
+    setProductoPendiente(producto);
+    setConfirmacionEstadoAbierta(true);
+  };
 
-    if (!window.confirm(`¿Deseas ${accion} "${producto.nombre}"?`)) return;
+  const confirmarCambioEstadoProducto = async () => {
+    if (!productoPendiente) return;
 
     setError("");
     setMensaje("");
+    setCambiandoEstado(true);
 
     try {
-      await actualizarProducto(producto.id, { activo: !producto.activo });
-      setMensaje(`Producto ${producto.activo ? "desactivado" : "activado"} correctamente.`);
+      await actualizarProducto(productoPendiente.id, {
+        activo: !productoPendiente.activo,
+      });
+
+      setMensaje(
+        `Producto ${productoPendiente.activo ? "desactivado" : "activado"} correctamente.`
+      );
+
+      setConfirmacionEstadoAbierta(false);
+      setProductoPendiente(null);
+
       await cargarProductos();
     } catch (err) {
       setError(errorTexto(err));
+    } finally {
+      setCambiandoEstado(false);
     }
   };
 
@@ -259,7 +306,6 @@ export default function ProductosPage() {
 
       <section className="productos-resumen">
         <article className="superficie tarjeta producto-resumen-card">
-          <span>📦</span>
 
           <div>
             <p>Productos registrados</p>
@@ -268,7 +314,6 @@ export default function ProductosPage() {
         </article>
 
         <article className="superficie tarjeta producto-resumen-card">
-          <span>✅</span>
 
           <div>
             <p>Productos activos</p>
@@ -277,7 +322,6 @@ export default function ProductosPage() {
         </article>
 
         <article className="superficie tarjeta producto-resumen-card">
-          <span>🧩</span>
 
           <div>
             <p>Variantes registradas</p>
@@ -288,46 +332,115 @@ export default function ProductosPage() {
 
 
       <section className="superficie panel productos-panel">
+
+        {/* aca va ir los botones de herramienta */}
+
         <div className="productos-encabezado">
           <div>
-            <h2>Catálogo de productos</h2>
-            <p>Administra el catálogo, las descripciones y los precios base.</p>
+            <h2>CATÁLOGO PRODUCTOS</h2>
+            <p>
+              Administra el catálogo, las descripciones y los precios base.
+            </p>
           </div>
-          <button className="boton boton--principal" onClick={abrirCrear}>
-            Nuevo producto
-          </button>
+
+          <div className="productos-encabezado-acciones">
+            <select
+              className="campo productos-filtro-select"
+              value={categoria}
+              onChange={(e) => {
+                setCategoria(e.target.value);
+                setPaginaActual(1);
+              }}
+              aria-label="Filtrar por categoría"
+            >
+              <option value="TODAS">Todas las categorías</option>
+              {CATEGORIAS.map((c) => (
+                <option key={c.valor} value={c.valor}>
+                  {c.texto}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="campo productos-filtro-select"
+              value={estado}
+              onChange={(e) => {
+                setEstado(e.target.value);
+                setPaginaActual(1);
+              }}
+              aria-label="Filtrar por estado"
+            >
+              <option value="TODOS">Todos los estados</option>
+              <option value="ACTIVOS">Activos</option>
+              <option value="INACTIVOS">Inactivos</option>
+            </select>
+
+            <button
+              type="button"
+              className="boton boton--principal"
+              onClick={abrirCrear}
+            >
+              Nuevo producto
+            </button>
+          </div>
         </div>
 
-        <div className="productos-filtros">
-          <input
-            className="campo"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar producto..."
-            aria-label="Buscar producto"
-          />
-          <select
-            className="campo"
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
-            aria-label="Filtrar por categoría"
-          >
-            <option value="TODAS">Todas las categorías</option>
-            {CATEGORIAS.map((c) => (
-              <option key={c.valor} value={c.valor}>{c.texto}</option>
-            ))}
-          </select>
-          <select
-            className="campo"
-            value={estado}
-            onChange={(e) => setEstado(e.target.value)}
-            aria-label="Filtrar por estado"
-          >
-            <option value="TODOS">Todos los estados</option>
-            <option value="ACTIVOS">Activos</option>
-            <option value="INACTIVOS">Inactivos</option>
-          </select>
+        <div className="productos-herramientas">
+
+          <div className="herramientas-izquierda">
+            <div className="productos-buscador">
+              <input
+                value={busqueda}
+                onChange={(e) => {
+                  setBusqueda(e.target.value);
+                  setPaginaActual(1);
+                }}
+                placeholder="Buscar productos"
+                aria-label="Buscar producto"
+              />
+            </div>
+
+            <span className="productos-contador">
+              {productosFiltrados.length} Resultados
+            </span>
+          </div>
+
+
+          <div className="herramientas-derecha">
+            <button
+              type="button"
+              className="boton boton--secundario paginacion-btn"
+              onClick={() =>
+                setPaginaActual((pagina) => Math.max(1, pagina - 1))
+              }
+              disabled={paginaActual === 1}
+              title="Página anterior"
+              aria-label="Página anterior"
+            >
+              ◀
+            </button>
+
+            <span className="paginacion-texto">
+              PÁGINA {paginaActual} DE {totalPaginas}
+            </span>
+
+            <button
+              type="button"
+              className="boton boton--secundario paginacion-btn"
+              onClick={() =>
+                setPaginaActual((pagina) =>
+                  Math.min(totalPaginas, pagina + 1)
+                )
+              }
+              disabled={paginaActual >= totalPaginas}
+              title="Página siguiente"
+              aria-label="Página siguiente"
+            >
+              ▶
+            </button>
+          </div>
         </div>
+
 
         {error && <div className="productos-alerta error">{error}</div>}
         {mensaje && <div className="productos-alerta exito">{mensaje}</div>}
@@ -341,70 +454,72 @@ export default function ProductosPage() {
             <p>Prueba cambiando los filtros o registra un producto nuevo.</p>
           </div>
         ) : (
-          <div className="productos-tabla-contenedor">
-            <table className="tabla productos-tabla">
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Categoría</th>
-                  <th>Variantes activas</th>
-                  <th>Precio desde</th>
-                  <th>Estado</th>
-                  <th className="tabla-columna-acciones">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {productosFiltrados.map((producto) => {
-                  const variantesActivas = producto.variantes.filter((v) => v.activo);
-                  const precios = variantesActivas.map((v) => v.precioBase);
+          <>
+            <div className="productos-tabla-contenedor">
+              <table className="tabla productos-tabla">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Variantes activas</th>
+                    <th>Precio desde</th>
+                    <th>Estado</th>
+                    <th className="tabla-columna-acciones">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productosPaginados.map((producto) => {
+                    const variantesActivas = producto.variantes.filter((v) => v.activo);
+                    const precios = variantesActivas.map((v) => v.precioBase);
 
-                  return (
-                    <tr key={producto.id}>
-                      <td>
-                        <strong>{producto.nombre}</strong>
-                        <small>PR-{String(producto.id).padStart(4, "0")}</small>
-                      </td>
-                      <td>{CATEGORIAS.find((c) => c.valor === producto.categoria)?.texto}</td>
-                      <td>{variantesActivas.length}</td>
-                      <td>{precios.length ? dinero(Math.min(...precios)) : "Sin precio"}</td>
-                      <td>
-                        <span className={`estado ${producto.activo ? "estado--exito" : "estado--error"}`}>
-                          {producto.activo ? "Activo" : "Inactivo"}
-                        </span>
-                      </td>
-                      <td className="tabla-columna-acciones">
-                        <div className=" acciones productos-acciones">
-                          <button
-                            type="button"
-                            className="boton boton--secundario tabla-boton-accion"
-                            onClick={() => abrirEditar(producto)}
-                          >
-                            Editar
-                          </button>
+                    return (
+                      <tr key={producto.id}>
+                        <td>
+                          <strong>{producto.nombre}</strong>
+                          <small>PR-{String(producto.id).padStart(4, "0")}</small>
+                        </td>
+                        <td>{CATEGORIAS.find((c) => c.valor === producto.categoria)?.texto}</td>
+                        <td>{variantesActivas.length}</td>
+                        <td>{precios.length ? dinero(Math.min(...precios)) : "Sin precio"}</td>
+                        <td>
+                          <span className={`estado ${producto.activo ? "estado--exito" : "estado--error"}`}>
+                            {producto.activo ? "Activo" : "Inactivo"}
+                          </span>
+                        </td>
+                        <td className="tabla-columna-acciones">
+                          <div className="tabla-acciones productos-acciones">
+                            <button
+                              type="button"
+                              className="boton boton--secundario tabla-boton-accion"
+                              onClick={() => abrirEditar(producto)}
+                            >
+                              Editar
+                            </button>
 
-                          <button
-                            type="button"
-                            className="boton boton--secundario tabla-boton-accion"
-                            onClick={() => abrirVariantes(producto)}
-                          >
-                            Variantes
-                          </button>
+                            <button
+                              type="button"
+                              className="boton boton--secundario tabla-boton-accion"
+                              onClick={() => abrirVariantes(producto)}
+                            >
+                              Variantes
+                            </button>
 
-                          <button
-                            type="button"
-                            className={`boton ${producto.activo ? "boton--peligro" : "boton--exito"}`}
-                            onClick={() => void cambiarEstadoProducto(producto)}
-                          >
-                            {producto.activo ? "Desactivar" : "Activar"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                            <button
+                              type="button"
+                              className="boton boton--secundario tabla-boton-accion"
+                              onClick={() => cambiarEstadoProducto(producto)}
+                            >
+                              {producto.activo ? "Desactivar" : "Activar"}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
@@ -484,9 +599,20 @@ export default function ProductosPage() {
                       </small>
 
                     </div>
-                    <div className="productos-acciones">
-                      <button onClick={() => editarVariante(variante)}>Editar</button>
-                      <button onClick={() => void cambiarEstadoVariante(variante)}>
+                    <div className="productos-acciones productos-acciones-variantes">
+                      <button
+                        type="button"
+                        className="boton boton--secundario"
+                        onClick={() => editarVariante(variante)}
+                      >
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        className="boton boton--secundario"
+                        onClick={() => void cambiarEstadoVariante(variante)}
+                      >
                         {variante.activo ? "Desactivar" : "Activar"}
                       </button>
                     </div>
@@ -528,6 +654,75 @@ export default function ProductosPage() {
           </section>
         </div>
       )}
+
+      {confirmacionEstadoAbierta && productoPendiente && (
+        <div
+          className="fondo-modal confirmacion-fondo"
+          onMouseDown={() => {
+            if (!cambiandoEstado) {
+              setConfirmacionEstadoAbierta(false);
+              setProductoPendiente(null);
+            }
+          }}
+        >
+          <div
+            className="superficie confirmacion-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirmacion-producto-titulo"
+            onMouseDown={(evento) => evento.stopPropagation()}
+          >
+            <div className="confirmacion-icono">
+              {productoPendiente.activo ? "!" : "✓"}
+            </div>
+
+            <h2 id="confirmacion-producto-titulo">
+              {productoPendiente.activo
+                ? "¿Desactivar producto?"
+                : "¿Activar producto?"}
+            </h2>
+
+            <p>
+              ¿Deseas {productoPendiente.activo ? "desactivar" : "activar"} el producto{" "}
+              <strong>{productoPendiente.nombre}</strong>?
+            </p>
+
+            <p className="confirmacion-nota">
+              {productoPendiente.activo
+                ? "El producto dejará de estar activo, pero su información y variantes se conservarán."
+                : "El producto volverá a estar disponible como activo en el catálogo."}
+            </p>
+
+            <div className="confirmacion-acciones">
+              <button
+                type="button"
+                className="boton boton--secundario"
+                disabled={cambiandoEstado}
+                onClick={() => {
+                  setConfirmacionEstadoAbierta(false);
+                  setProductoPendiente(null);
+                }}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="boton boton--principal"
+                disabled={cambiandoEstado}
+                onClick={confirmarCambioEstadoProducto}
+              >
+                {cambiandoEstado
+                  ? "Procesando..."
+                  : productoPendiente.activo
+                    ? "Sí, desactivar"
+                    : "Sí, activar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

@@ -79,29 +79,45 @@ enum CategoriaProducto {
   ALBUMES
 }
 
+enum EstadoPedido {
+  RECIBIDO
+  EN_PRODUCCION
+  LISTO_PARA_ENTREGAR
+  ENTREGADO
+  CANCELADO
+}
+
 model Pedido {
   id             Int       @id @default(autoincrement())
   numeroPedido   String    @unique
   clienteId      Int
   fechaPedido    DateTime  @default(now())
   fechaEntrega   DateTime?
-  estado         String    @default("RECIBIDO")
+  estado EstadoPedido @default(RECIBIDO)
   formaEntrega   String?
   total          Int       @default(0)
   totalAbonado   Int       @default(0)
   saldo          Int       @default(0)
   observaciones  String?
+  descripcion    String?
+  motivoCancelacion   String?
   fechaCreacion  DateTime  @default(now())
   fechaActualiza DateTime  @updatedAt
 
   cliente  Cliente         @relation(fields: [clienteId], references: [id])
   detalles DetallePedido[]
   pagos    Pago[]
+  devoluciones Devolucion[]
 
   @@index([clienteId])
   @@index([fechaPedido])
   @@index([fechaEntrega])
   @@index([estado])
+}
+
+model SecuenciaPedido {
+  id        Int @id @default(1)
+  siguiente Int @default(1)
 }
 
 model DetallePedido {
@@ -149,4 +165,18 @@ model Pago {
 
   @@index([pedidoId])
   @@index([fechaPago])
+}
+
+model Devolucion {
+  id              Int      @id @default(autoincrement())
+  pedidoId        Int
+  valor           Int
+  observaciones   String?
+  fechaDevolucion DateTime @default(now())
+  fechaCreacion   DateTime @default(now())
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id])
+
+  @@index([pedidoId])
+  @@index([fechaDevolucion])
 }

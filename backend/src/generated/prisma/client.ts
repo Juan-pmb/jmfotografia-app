@@ -62,6 +62,11 @@ export type VarianteProducto = Prisma.VarianteProductoModel
  */
 export type Pedido = Prisma.PedidoModel
 /**
+ * Model SecuenciaPedido
+ * 
+ */
+export type SecuenciaPedido = Prisma.SecuenciaPedidoModel
+/**
  * Model DetallePedido
  * 
  */
@@ -71,3 +76,8 @@ export type DetallePedido = Prisma.DetallePedidoModel
  * 
  */
 export type Pago = Prisma.PagoModel
+/**
+ * Model Devolucion
+ * 
+ */
+export type Devolucion = Prisma.DevolucionModel

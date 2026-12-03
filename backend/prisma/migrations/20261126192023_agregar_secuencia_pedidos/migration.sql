@@ -1,0 +1,5 @@
+-- CreateTable
+CREATE TABLE "SecuenciaPedido" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT DEFAULT 1,
+    "siguiente" INTEGER NOT NULL DEFAULT 1
+);

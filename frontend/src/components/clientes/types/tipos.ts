@@ -1,9 +1,9 @@
 export type EstadoPedido =
-  | "Recibido"
-  | "En edición"
-  | "Listo para entregar"
-  | "Entregado"
-  | "Cancelado";
+  | "RECIBIDO"
+  | "EN_PRODUCCION"
+  | "LISTO_PARA_ENTREGAR"
+  | "ENTREGADO"
+  | "CANCELADO";
 
 export type Cliente = {
   id: number;

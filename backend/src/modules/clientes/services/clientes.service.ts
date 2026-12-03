@@ -25,6 +25,20 @@ export class ClientesService {
     return cliente;
   }
 
+  async obtenerPedidosCliente(clienteId: number) {
+    if (!Number.isInteger(clienteId) || clienteId <= 0) {
+      throw new Error("El identificador del cliente no es válido.");
+    }
+
+    const cliente = await this.repository.obtenerCliente(clienteId);
+
+    if (!cliente) {
+      throw new Error("Cliente no encontrado.");
+    }
+
+    return this.repository.obtenerPedidosCliente(clienteId);
+  }
+
   // ---  CREAR CLIENTE ---
 
   async crearCliente(dto: CrearClienteDTO) {
@@ -176,29 +190,29 @@ export class ClientesService {
         id,
         data,
       );
-      return clienteActualizado;
+    return clienteActualizado;
 
   }
 
   //Activar o desactivar cliente
-  
-async cambiarEstadoCliente(id: number, activo: boolean) {
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new Error("El identificador del cliente no es válido.");
+
+  async cambiarEstadoCliente(id: number, activo: boolean) {
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("El identificador del cliente no es válido.");
+    }
+
+    const cliente = await this.repository.obtenerCliente(id);
+
+    if (!cliente) {
+      throw new Error("Cliente no encontrado.");
+    }
+
+    if (cliente.activo === activo) {
+      return cliente;
+    }
+
+    return this.repository.actualizarCliente(id, { activo });
   }
-
-  const cliente = await this.repository.obtenerCliente(id);
-
-  if (!cliente) {
-    throw new Error("Cliente no encontrado.");
-  }
-
-  if (cliente.activo === activo) {
-    return cliente;
-  }
-
-  return this.repository.actualizarCliente(id, { activo });
-}
 
 
 }

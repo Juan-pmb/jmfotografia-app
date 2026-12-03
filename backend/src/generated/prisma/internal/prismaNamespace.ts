@@ -388,8 +388,10 @@ export const ModelName = {
   Producto: 'Producto',
   VarianteProducto: 'VarianteProducto',
   Pedido: 'Pedido',
+  SecuenciaPedido: 'SecuenciaPedido',
   DetallePedido: 'DetallePedido',
-  Pago: 'Pago'
+  Pago: 'Pago',
+  Devolucion: 'Devolucion'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +407,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "cliente" | "producto" | "varianteProducto" | "pedido" | "detallePedido" | "pago"
+    modelProps: "cliente" | "producto" | "varianteProducto" | "pedido" | "secuenciaPedido" | "detallePedido" | "pago" | "devolucion"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -705,6 +707,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SecuenciaPedido: {
+      payload: Prisma.$SecuenciaPedidoPayload<ExtArgs>
+      fields: Prisma.SecuenciaPedidoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SecuenciaPedidoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SecuenciaPedidoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>
+        }
+        findFirst: {
+          args: Prisma.SecuenciaPedidoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SecuenciaPedidoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>
+        }
+        findMany: {
+          args: Prisma.SecuenciaPedidoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>[]
+        }
+        create: {
+          args: Prisma.SecuenciaPedidoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>
+        }
+        createMany: {
+          args: Prisma.SecuenciaPedidoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SecuenciaPedidoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>[]
+        }
+        delete: {
+          args: Prisma.SecuenciaPedidoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>
+        }
+        update: {
+          args: Prisma.SecuenciaPedidoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>
+        }
+        deleteMany: {
+          args: Prisma.SecuenciaPedidoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SecuenciaPedidoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SecuenciaPedidoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>[]
+        }
+        upsert: {
+          args: Prisma.SecuenciaPedidoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecuenciaPedidoPayload>
+        }
+        aggregate: {
+          args: Prisma.SecuenciaPedidoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSecuenciaPedido>
+        }
+        groupBy: {
+          args: Prisma.SecuenciaPedidoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SecuenciaPedidoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SecuenciaPedidoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SecuenciaPedidoCountAggregateOutputType> | number
+        }
+      }
+    }
     DetallePedido: {
       payload: Prisma.$DetallePedidoPayload<ExtArgs>
       fields: Prisma.DetallePedidoFieldRefs
@@ -853,6 +929,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Devolucion: {
+      payload: Prisma.$DevolucionPayload<ExtArgs>
+      fields: Prisma.DevolucionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DevolucionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DevolucionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>
+        }
+        findFirst: {
+          args: Prisma.DevolucionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DevolucionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>
+        }
+        findMany: {
+          args: Prisma.DevolucionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>[]
+        }
+        create: {
+          args: Prisma.DevolucionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>
+        }
+        createMany: {
+          args: Prisma.DevolucionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DevolucionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>[]
+        }
+        delete: {
+          args: Prisma.DevolucionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>
+        }
+        update: {
+          args: Prisma.DevolucionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>
+        }
+        deleteMany: {
+          args: Prisma.DevolucionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DevolucionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DevolucionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>[]
+        }
+        upsert: {
+          args: Prisma.DevolucionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DevolucionPayload>
+        }
+        aggregate: {
+          args: Prisma.DevolucionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDevolucion>
+        }
+        groupBy: {
+          args: Prisma.DevolucionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DevolucionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DevolucionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DevolucionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -945,11 +1095,21 @@ export const PedidoScalarFieldEnum = {
   totalAbonado: 'totalAbonado',
   saldo: 'saldo',
   observaciones: 'observaciones',
+  descripcion: 'descripcion',
+  motivoCancelacion: 'motivoCancelacion',
   fechaCreacion: 'fechaCreacion',
   fechaActualiza: 'fechaActualiza'
 } as const
 
 export type PedidoScalarFieldEnum = (typeof PedidoScalarFieldEnum)[keyof typeof PedidoScalarFieldEnum]
+
+
+export const SecuenciaPedidoScalarFieldEnum = {
+  id: 'id',
+  siguiente: 'siguiente'
+} as const
+
+export type SecuenciaPedidoScalarFieldEnum = (typeof SecuenciaPedidoScalarFieldEnum)[keyof typeof SecuenciaPedidoScalarFieldEnum]
 
 
 export const DetallePedidoScalarFieldEnum = {
@@ -981,6 +1141,18 @@ export const PagoScalarFieldEnum = {
 } as const
 
 export type PagoScalarFieldEnum = (typeof PagoScalarFieldEnum)[keyof typeof PagoScalarFieldEnum]
+
+
+export const DevolucionScalarFieldEnum = {
+  id: 'id',
+  pedidoId: 'pedidoId',
+  valor: 'valor',
+  observaciones: 'observaciones',
+  fechaDevolucion: 'fechaDevolucion',
+  fechaCreacion: 'fechaCreacion'
+} as const
+
+export type DevolucionScalarFieldEnum = (typeof DevolucionScalarFieldEnum)[keyof typeof DevolucionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1037,6 +1209,13 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'CategoriaProducto'
  */
 export type EnumCategoriaProductoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategoriaProducto'>
+    
+
+
+/**
+ * Reference to a field of type 'EstadoPedido'
+ */
+export type EnumEstadoPedidoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EstadoPedido'>
     
 
 
@@ -1160,8 +1339,10 @@ export type GlobalOmitConfig = {
   producto?: Prisma.ProductoOmit
   varianteProducto?: Prisma.VarianteProductoOmit
   pedido?: Prisma.PedidoOmit
+  secuenciaPedido?: Prisma.SecuenciaPedidoOmit
   detallePedido?: Prisma.DetallePedidoOmit
   pago?: Prisma.PagoOmit
+  devolucion?: Prisma.DevolucionOmit
 }
 
 /* Types for Logging */

@@ -55,8 +55,10 @@ export const ModelName = {
   Producto: 'Producto',
   VarianteProducto: 'VarianteProducto',
   Pedido: 'Pedido',
+  SecuenciaPedido: 'SecuenciaPedido',
   DetallePedido: 'DetallePedido',
-  Pago: 'Pago'
+  Pago: 'Pago',
+  Devolucion: 'Devolucion'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -128,11 +130,21 @@ export const PedidoScalarFieldEnum = {
   totalAbonado: 'totalAbonado',
   saldo: 'saldo',
   observaciones: 'observaciones',
+  descripcion: 'descripcion',
+  motivoCancelacion: 'motivoCancelacion',
   fechaCreacion: 'fechaCreacion',
   fechaActualiza: 'fechaActualiza'
 } as const
 
 export type PedidoScalarFieldEnum = (typeof PedidoScalarFieldEnum)[keyof typeof PedidoScalarFieldEnum]
+
+
+export const SecuenciaPedidoScalarFieldEnum = {
+  id: 'id',
+  siguiente: 'siguiente'
+} as const
+
+export type SecuenciaPedidoScalarFieldEnum = (typeof SecuenciaPedidoScalarFieldEnum)[keyof typeof SecuenciaPedidoScalarFieldEnum]
 
 
 export const DetallePedidoScalarFieldEnum = {
@@ -164,6 +176,18 @@ export const PagoScalarFieldEnum = {
 } as const
 
 export type PagoScalarFieldEnum = (typeof PagoScalarFieldEnum)[keyof typeof PagoScalarFieldEnum]
+
+
+export const DevolucionScalarFieldEnum = {
+  id: 'id',
+  pedidoId: 'pedidoId',
+  valor: 'valor',
+  observaciones: 'observaciones',
+  fechaDevolucion: 'fechaDevolucion',
+  fechaCreacion: 'fechaCreacion'
+} as const
+
+export type DevolucionScalarFieldEnum = (typeof DevolucionScalarFieldEnum)[keyof typeof DevolucionScalarFieldEnum]
 
 
 export const SortOrder = {

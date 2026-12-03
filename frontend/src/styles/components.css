@@ -85,31 +85,31 @@
 
 
 .fondo-modal {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  background: rgba(20, 20, 24, 0.58);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: rgba(20, 20, 24, 0.58);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 /* Campos */
 .campo {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  padding: 11px 12px;
-  color: var(--color-text);
-  background: rgba(35, 35, 40, 0.42);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  font: inherit;
-  font-size: 13px;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 .campo::placeholder {
@@ -118,16 +118,16 @@
 
 .campo:focus {
     outline: none;
-    border-color: #FF884D;
-    box-shadow: 0 0 0 3px rgba(255, 136, 77, 0.14);
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 .etiqueta-campo {
-  display: grid;
-  gap: 8px;
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 600;
+    display: grid;
+    gap: 8px;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
 }
 
 /* Tablas */
@@ -153,7 +153,7 @@
 }
 
 .tabla tbody tr:hover {
-    background: rgba(255, 255, 255, 0.045);
+    background-color: var(--color-table-row-hover);
 }
 
 /* Estados */
@@ -181,23 +181,36 @@
     color: var(--color-danger);
 }
 
-/* Columna de acciones centrada */
-.tabla-columna-acciones {
-  text-align: center !important;
+.estado--produccion {
+    background: rgba(147, 197, 253, 0.14);
+    color: var(--color-info);
 }
 
-.tabla-columna-acciones .acciones {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
+.estado--listo {
+    background: rgba(74, 222, 128, 0.14);
+    color: var(--color-success);
+}
+
+.tabla th.tabla-columna-acciones,
+.tabla td.tabla-columna-acciones {
+    text-align: center !important;
+    vertical-align: middle;
+}
+
+/* Centrar y distribuir los botones */
+.tabla-acciones {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 /* Botones de acciones dentro de tablas */
 .tabla-boton-accion {
-  padding: 9px 12px;
-  font-size: 12px;
-  min-height: 36px;
+    padding: 9px 12px;
+    font-size: 12px;
+    min-height: 36px;
 }
 
 
@@ -207,6 +220,78 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 2px solid #FF884D;
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+}
+
+/* MODAL GLOBAL DE CONFIRMACIÓN */
+
+.confirmacion-fondo {
+    z-index: 10000;
+    padding: 20px;
+}
+
+.confirmacion-modal {
+    width: 100%;
+    max-width: 430px;
+    padding: 28px;
+    text-align: center;
+    animation: confirmacion-entrada 0.18s ease-out;
+}
+
+.confirmacion-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: var(--color-confirmation-icon-bg);
+    color: var(--color-confirmation-icon);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.confirmacion-modal h2 {
+    margin: 0 0 12px;
+    font-size: 21px;
+}
+
+.confirmacion-modal p {
+    margin: 0 0 12px;
+    line-height: 1.5;
+}
+
+.confirmacion-nota {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.confirmacion-acciones {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.confirmacion-acciones button {
+    min-height: 42px;
+}
+
+.confirmacion-acciones button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+@keyframes confirmacion-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }

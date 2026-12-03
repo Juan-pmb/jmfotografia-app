@@ -1,5 +1,5 @@
-import type { Cliente, PedidoCliente } from "./types/tipos";
-
+import type { Cliente, PedidoCliente, EstadoPedido } from "./types/tipos";
+import { useEffect } from "react";
 type ClienteFichaProps = {
   cliente: Cliente;
   pedidos: PedidoCliente[];
@@ -9,15 +9,30 @@ type ClienteFichaProps = {
   onCerrar: () => void;
   onVerHistorial: () => void;
   onEditar: () => void;
+  onCrearPedido: (cliente: Cliente) => void;
 };
 
-function crearClaseEstado(estado: string) {
-  return estado
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replaceAll(" ", "-");
+function obtenerClaseEstado(estado: EstadoPedido) {
+  const clases: Record<EstadoPedido, string> = {
+    RECIBIDO: "estado--alerta",
+    EN_PRODUCCION: "estado--produccion",
+    LISTO_PARA_ENTREGAR: "estado--listo",
+    ENTREGADO: "estado--exito",
+    CANCELADO: "estado--error",
+  };
+
+  return clases[estado];
 }
+
+const nombresEstado: Record<EstadoPedido, string> = {
+  RECIBIDO: "Recibido",
+  EN_PRODUCCION: "En producción",
+  LISTO_PARA_ENTREGAR: "Listo para entregar",
+  ENTREGADO: "Entregado",
+  CANCELADO: "Cancelado",
+};
+
+
 
 function ClienteFicha({
   cliente,
@@ -28,21 +43,51 @@ function ClienteFicha({
   onEditar,
   onCambiarEstado,
   cambiandoEstado,
+  onCrearPedido,
 }: ClienteFichaProps) {
   const ultimosPedidos = pedidos.slice(0, 3);
 
-  const totalComprado = pedidos.reduce(
+  const ultimoPedido = pedidos.reduce<PedidoCliente | null>(
+    (ultimo, pedido) => {
+      if (!ultimo) return pedido;
+
+      return new Date(pedido.fecha) > new Date(ultimo.fecha)
+        ? pedido
+        : ultimo;
+    },
+    null,
+  );
+
+  const ultimaVisita = ultimoPedido
+    ? new Date(ultimoPedido.fecha).toLocaleDateString("es-CO")
+    : "Sin pedidos";
+
+  const pedidosNoCancelados = pedidos.filter(
+    (pedido) => pedido.estado !== "CANCELADO",
+  );
+
+  useEffect(() => {
+    const overflowAnterior = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+    };
+  }, []);
+
+  const totalComprado = pedidosNoCancelados.reduce(
     (total, pedido) => total + pedido.total,
     0,
   );
 
-  const saldoPendiente = pedidos.reduce(
+  const saldoPendiente = pedidosNoCancelados.reduce(
     (total, pedido) => total + pedido.saldo,
     0,
   );
 
   return (
-    <div className="clientes-modal-fondo" onMouseDown={onCerrar}>
+    <div className="cliente-ficha-fondo" onMouseDown={onCerrar}>
       <aside
         className="cliente-ficha"
         onMouseDown={(evento) => evento.stopPropagation()}
@@ -115,7 +160,7 @@ function ClienteFicha({
 
             <div>
               <span>Última visita</span>
-              <strong>{cliente.ultimaVisita}</strong>
+              <strong>{ultimaVisita}</strong>
             </div>
           </div>
         </section>
@@ -165,15 +210,13 @@ function ClienteFicha({
                   <div className="cliente-pedido-superior">
                     <div>
                       <strong>{pedido.id}</strong>
-                      <span>{pedido.fecha}</span>
+                      <span>
+                        {new Date(pedido.fecha).toLocaleDateString("es-CO")}
+                      </span>
                     </div>
 
-                    <span
-                      className={`cliente-estado cliente-estado-${crearClaseEstado(
-                        pedido.estado,
-                      )}`}
-                    >
-                      {pedido.estado}
+                    <span className={`estado ${obtenerClaseEstado(pedido.estado)}`}>
+                      {nombresEstado[pedido.estado]}
                     </span>
                   </div>
 
@@ -229,6 +272,7 @@ function ClienteFicha({
         <button
           type="button"
           className="boton boton--principal cliente-ficha-pedido"
+          onClick={() => onCrearPedido(cliente)}
         >
           Crear pedido para este cliente
         </button>

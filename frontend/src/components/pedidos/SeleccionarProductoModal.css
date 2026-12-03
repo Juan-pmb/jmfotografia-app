@@ -1,0 +1,412 @@
+
+/* =========================================
+   FONDO Y DISTRIBUCIÓN GENERAL
+========================================= */
+
+.seleccionar-producto-fondo {
+    z-index: 110;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.seleccionar-producto-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 12px;
+    width: min(1180px, calc(100vw - 48px));
+    height: min(680px, calc(100vh - 48px));
+    min-height: 0;
+    margin: auto;
+}
+
+/* =========================================
+   PANEL IZQUIERDO: CATÁLOGO
+========================================= */
+
+.seleccionar-producto-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 22px;
+    overflow: hidden;
+    font-size: 13px;
+}
+
+.seleccionar-producto-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.seleccionar-producto-encabezado h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 18px;
+}
+
+.seleccionar-producto-encabezado p {
+    margin: 6px 0 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+/* =========================================
+   LISTA DE PRODUCTOS Y VARIANTES
+========================================= */
+
+.seleccionar-producto-contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    flex: 1;
+    gap: 16px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.seleccionar-producto-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 0;
+    padding-right: 6px;
+    overflow-y: auto;
+}
+
+.seleccionar-producto-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--glass-background-light);
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.seleccionar-producto-item:hover,
+.seleccionar-producto-item--activo {
+    border-color: var(--color-focus);
+    background: var(--color-sidebar-hover);
+}
+
+.seleccionar-producto-item strong {
+    font-size: 13px;
+}
+
+.seleccionar-producto-item small {
+    color: var(--color-text-muted);
+    font-size: 10px;
+}
+
+.seleccionar-producto-detalle {
+    min-height: 0;
+    padding: 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--glass-background-light);
+    overflow-y: auto;
+}
+
+.seleccionar-producto-detalle h3 {
+    margin: 0 0 8px;
+    color: var(--color-text);
+    font-size: 16px;
+}
+
+.seleccionar-producto-detalle > p {
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.seleccionar-producto-variantes {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.seleccionar-producto-variante {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.seleccionar-producto-variante:hover,
+.seleccionar-producto-variante--activa {
+    border-color: var(--color-focus);
+    background: rgba(255, 136, 77, 0.10);
+}
+
+.seleccionar-producto-variante span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.seleccionar-producto-variante strong {
+    font-size: 13px;
+}
+
+.seleccionar-producto-variante small {
+    color: var(--color-text-muted);
+    font-size: 10px;
+}
+
+/* =========================================
+   CANTIDAD Y SUBTOTAL DE VARIANTE
+========================================= */
+
+.seleccionar-producto-final {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.seleccionar-producto-final label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.seleccionar-producto-subtotal {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 8px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.seleccionar-producto-subtotal strong {
+    color: var(--color-text);
+    font-size: 16px;
+}
+
+/* =========================================
+   ACCIONES DEL PANEL IZQUIERDO
+========================================= */
+
+.seleccionar-producto-acciones {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+    background: transparent;
+}
+
+.seleccionar-producto-acciones button {
+    font-size: 13px;
+}
+
+/* =========================================
+   PANEL DERECHO: SELECCIÓN ACUMULADA
+========================================= */
+
+.seleccionar-producto-carrito {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 18px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.seleccionar-producto-carrito-encabezado {
+    flex-shrink: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.seleccionar-producto-carrito-encabezado h3 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 15px;
+}
+
+.seleccionar-producto-carrito-encabezado p {
+    margin: 5px 0 0;
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+/* LISTA ACUMULADA */
+
+.seleccionar-producto-carrito-lista {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 12px 2px;
+    overflow-y: auto;
+}
+
+.seleccionar-producto-carrito-vacio {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.seleccionar-producto-carrito-vacio p {
+    font-size: 12px;
+}
+
+.seleccionar-producto-carrito-vacio small {
+    font-size: 10px;
+}
+
+.seleccionar-producto-carrito-item {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex-shrink: 0;
+    padding: 11px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--glass-background-light);
+}
+
+.seleccionar-producto-carrito-item > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.seleccionar-producto-carrito-item strong {
+    color: var(--color-text);
+    font-size: 12px;
+}
+
+.seleccionar-producto-carrito-item span,
+.seleccionar-producto-carrito-item small {
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.seleccionar-producto-carrito-item small {
+    font-size: 10px;
+}
+
+.seleccionar-producto-carrito-item-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.seleccionar-producto-carrito-item-total button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-focus);
+    cursor: pointer;
+    font-size: 11px;
+}
+
+/* TOTAL Y CONFIRMACIÓN */
+
+.seleccionar-producto-carrito-pie {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+}
+
+.seleccionar-producto-carrito-total {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.seleccionar-producto-carrito-total span {
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+
+.seleccionar-producto-carrito-total strong {
+    color: var(--color-text);
+    font-size: 20px;
+}
+
+.seleccionar-producto-carrito-pie button {
+    width: 100%;
+    font-size: 12px;
+}
+
+/* =========================================
+   ADAPTACIÓN A PANTALLAS PEQUEÑAS
+========================================= */
+
+@media (max-width: 850px) {
+    .seleccionar-producto-fondo {
+        padding: 16px;
+    }
+
+    .seleccionar-producto-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(350px, 1fr) minmax(200px, 0.65fr);
+        width: 100%;
+        height: calc(100vh - 32px);
+    }
+
+    .seleccionar-producto-modal {
+        padding: 17px;
+    }
+
+    .seleccionar-producto-carrito {
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 600px) {
+    .seleccionar-producto-contenido {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: auto;
+    }
+
+    .seleccionar-producto-lista {
+        max-height: 180px;
+    }
+
+    .seleccionar-producto-final {
+        grid-template-columns: 1fr;
+    }
+}

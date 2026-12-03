@@ -174,6 +174,13 @@ export type DateTimeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
 }
 
+export type EnumEstadoPedidoFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoPedido | Prisma.EnumEstadoPedidoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoPedido[]
+  notIn?: $Enums.EstadoPedido[]
+  not?: Prisma.NestedEnumEstadoPedidoFilter<$PrismaModel> | $Enums.EstadoPedido
+}
+
 export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | null
@@ -186,6 +193,16 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
+}
+
+export type EnumEstadoPedidoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoPedido | Prisma.EnumEstadoPedidoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoPedido[]
+  notIn?: $Enums.EstadoPedido[]
+  not?: Prisma.NestedEnumEstadoPedidoWithAggregatesFilter<$PrismaModel> | $Enums.EstadoPedido
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEstadoPedidoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEstadoPedidoFilter<$PrismaModel>
 }
 
 export type IntNullableFilter<$PrismaModel = never> = {
@@ -392,6 +409,13 @@ export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
 }
 
+export type NestedEnumEstadoPedidoFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoPedido | Prisma.EnumEstadoPedidoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoPedido[]
+  notIn?: $Enums.EstadoPedido[]
+  not?: Prisma.NestedEnumEstadoPedidoFilter<$PrismaModel> | $Enums.EstadoPedido
+}
+
 export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | null
@@ -404,6 +428,16 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumEstadoPedidoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EstadoPedido | Prisma.EnumEstadoPedidoFieldRefInput<$PrismaModel>
+  in?: $Enums.EstadoPedido[]
+  notIn?: $Enums.EstadoPedido[]
+  not?: Prisma.NestedEnumEstadoPedidoWithAggregatesFilter<$PrismaModel> | $Enums.EstadoPedido
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEstadoPedidoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEstadoPedidoFilter<$PrismaModel>
 }
 
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {

@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   actualizarCliente,
   obtenerCliente,
+  obtenerPedidosCliente,
   crearCliente,
   obtenerClientes,
     cambiarEstadoCliente,
@@ -11,6 +12,8 @@ import {
 export const clientesRouter = Router();
 
 clientesRouter.get("/", obtenerClientes);
+
+clientesRouter.get("/:id/pedidos", obtenerPedidosCliente);
 
 clientesRouter.get("/:id", obtenerCliente);
 

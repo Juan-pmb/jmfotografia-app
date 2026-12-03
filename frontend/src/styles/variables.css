@@ -4,15 +4,17 @@
   --color-primary-hover: #55555B;
   --color-accent: #B9B9BE;
 
+  /* Enfoque e interacción */
   --color-focus: #FF884D;
-  --color-focus-ring: rgba(255, 136, 77, 0.10);
+  --color-focus-ring: rgba(255, 136, 77, 0.14);
 
-  /* Fondo: la imagen degradada se aplicará en App.css */
+  /* Fondo */
   --color-background: #171419;
   --color-surface: rgba(65, 65, 70, 0.48);
+  --color-surface-muted: rgba(255, 255, 255, 0.08);
   --color-border: rgba(255, 255, 255, 0.18);
 
-  /* Cristal gris humo mate */
+  /* Cristal */
   --glass-background: rgba(65, 65, 70, 0.48);
   --glass-background-light: rgba(65, 65, 70, 0.32);
   --glass-border: rgba(255, 255, 255, 0.18);
@@ -31,12 +33,16 @@
   --color-neutral: #B9B9BE;
   --color-info: #93C5FD;
 
-  /* Navegación heredada */
+  /* Navegación */
   --color-sidebar: #29292E;
   --color-sidebar-hover: #414146;
   --color-sidebar-text: #F5F5F7;
   --color-sidebar-muted: #C2C2C8;
 
-  /* Superficies secundarias */
-  --color-surface-muted: rgba(255, 255, 255, 0.08);
+  /* Tablas */
+  --color-table-row-hover: rgba(255, 255, 255, 0.07);
+
+  /* Modal de confirmación */
+  --color-confirmation-icon-bg: rgba(248, 113, 113, 0.14);
+  --color-confirmation-icon: var(--color-danger);
 }

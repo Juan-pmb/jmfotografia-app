@@ -1,0 +1,8 @@
+# Base de datos de producción
+/data/
+
+# Bases de datos SQLite
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal

@@ -99,6 +99,40 @@ export async function obtenerCliente(
 }
 
 // ======================================================
+// GET PEDIDOS DE UN CLIENTE
+// ======================================================
+
+
+export async function obtenerPedidosCliente(
+  req: Request,
+  res: Response,
+) {
+  try {
+    const id = Number(req.params.id);
+
+    const pedidos = await service.obtenerPedidosCliente(id);
+
+    return res.json(pedidos);
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "El identificador del cliente no es válido.") {
+        return res.status(400).json({ mensaje: error.message });
+      }
+
+      if (error.message === "Cliente no encontrado.") {
+        return res.status(404).json({ mensaje: error.message });
+      }
+    }
+
+    console.error("Error obteniendo pedidos del cliente:", error);
+
+    return res.status(500).json({
+      mensaje: "No fue posible consultar los pedidos del cliente.",
+    });
+  }
+}
+
+// ======================================================
 // POST
 // ======================================================
 
@@ -128,7 +162,7 @@ export async function crearCliente(
       return;
     }
 
-    
+
     if (esErrorDuplicado(error)) {
       res.status(409).json({
         mensaje: "Ya existe un cliente con ese teléfono o documento.",
@@ -195,7 +229,7 @@ export async function actualizarCliente(
 
       }
 
-      
+
       if (esErrorDuplicado(error)) {
         res.status(409).json({
           mensaje: "Ya existe un cliente con ese teléfono o documento.",

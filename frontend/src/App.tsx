@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import ClientesPage from "./components/clientes/ClientesPage";
 import ProductosPage from "./components/productos/ProductosPage";
+import PedidosPage from "./components/pedidos/PedidosPage";
+import { obtenerPedidos } from "./components/pedidos/services/pedidos.service";
+import { consultarClientes } from "./components/clientes/services/clientes.service";
 import "./App.css";
+import type { Cliente } from "./components/clientes/types/tipos";
+import type { Pedido } from "./components/pedidos/types/tipos";
 
 
 type Seccion =
@@ -13,33 +18,6 @@ type Seccion =
   | "caja"
   | "reportes";
 
-const pedidosRecientes = [
-  {
-    id: "JM-0001",
-    cliente: "Pepito Pérez",
-    producto: "Seguimiento mensual bebé",
-    total: 75000,
-    saldo: 45000,
-    estado: "En edición",
-  },
-  {
-    id: "JM-0002",
-    cliente: "María Gómez",
-    producto: "Retablo 40x60",
-    total: 90000,
-    saldo: 0,
-    estado: "Listo para entregar",
-  },
-  {
-    id: "JM-0003",
-    cliente: "Carlos Ramírez",
-    producto: "Fotos para documento",
-    total: 20000,
-    saldo: 0,
-    estado: "Entregado",
-  },
-];
-
 function formatearDinero(valor: number) {
   return new Intl.NumberFormat("es-CO", {
     style: "currency",
@@ -49,197 +27,320 @@ function formatearDinero(valor: number) {
 }
 
 function App() {
+
+  const [clienteParaNuevoPedido, setClienteParaNuevoPedido] =
+    useState<Cliente | null>(null);
+
   const [seccionActiva, setSeccionActiva] =
     useState<Seccion>("dashboard");
 
     useEffect(() => {
-  window.scrollTo({
-    top: 0,
-    left: 0,
-    behavior: "instant",
-  });
+  if (seccionActiva !== "dashboard") return;
+
+  let componenteActivo = true;
+
+  async function cargarDashboard() {
+    try {
+      setCargandoDashboard(true);
+      setErrorDashboard("");
+
+      const [clientesApi, pedidosApi] = await Promise.all([
+        consultarClientes(),
+        obtenerPedidos(),
+      ]);
+
+      if (componenteActivo) {
+        setTotalClientes(clientesApi.filter((cliente) => cliente.activo).length);
+        setPedidos(pedidosApi);
+      }
+    } catch (error) {
+      if (componenteActivo) {
+        setErrorDashboard(
+          error instanceof Error
+            ? error.message
+            : "No fue posible cargar las estadísticas."
+        );
+      }
+    } finally {
+      if (componenteActivo) {
+        setCargandoDashboard(false);
+      }
+    }
+  }
+
+  void cargarDashboard();
+
+  return () => {
+    componenteActivo = false;
+  };
 }, [seccionActiva]);
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [seccionActiva]);
+
+  const [mostrarHistorialCliente, setMostrarHistorialCliente] =
+    useState(false);
+
+  const [pedidoNumeroInicial, setPedidoNumeroInicial] =
+    useState<string | null>(null);
+
+  const [volverAHistorialCliente, setVolverAHistorialCliente] = useState(false);
+
+  const [totalClientes, setTotalClientes] = useState(0);
+const [pedidos, setPedidos] = useState<Pedido[]>([]);
+const [cargandoDashboard, setCargandoDashboard] = useState(false);
+const [errorDashboard, setErrorDashboard] = useState("");
+
+const pedidosEnProceso = pedidos.filter(
+  (pedido) =>
+    pedido.estado === "RECIBIDO" ||
+    pedido.estado === "EN_PRODUCCION"
+).length;
+
+const pedidosListos = pedidos.filter(
+  (pedido) => pedido.estado === "LISTO_PARA_ENTREGAR"
+).length;
+
+const carteraPendiente = pedidos
+  .filter(
+    (pedido) =>
+      pedido.estado !== "CANCELADO" &&
+      pedido.estado !== "ENTREGADO"
+  )
+  .reduce((total, pedido) => total + pedido.saldo, 0);
 
   const opciones: Array<{
     id: Seccion;
     icono: string;
     texto: string;
   }> = [
-    { id: "dashboard", icono: "⌂", texto: "Inicio" },
-    { id: "clientes", icono: "👤", texto: "Clientes" },
-    { id: "pedidos", icono: "📸", texto: "Pedidos" },
-    { id: "productos", icono: "📦", texto: "Productos" },
-    { id: "agenda", icono: "📅", texto: "Agenda" },
-    { id: "caja", icono: "💰", texto: "Caja" },
-    { id: "reportes", icono: "📊", texto: "Reportes" },
-  ];
+      { id: "dashboard", icono: "⌂", texto: "Inicio" },
+      { id: "clientes", icono: "👤", texto: "Clientes" },
+      { id: "pedidos", icono: "📸", texto: "Pedidos" },
+      { id: "productos", icono: "📦", texto: "Productos" },
+      { id: "agenda", icono: "📅", texto: "Agenda" },
+      { id: "caja", icono: "💰", texto: "Caja" },
+      { id: "reportes", icono: "📊", texto: "Reportes" },
+    ];
 
   return (
-    <div className="aplicacion">
+    <div
+      className={
+        seccionActiva === "dashboard"
+          ? "aplicacion aplicacion--inicio"
+          : "aplicacion"
+      }
+    >
 
-<header className="barra-navegacion">
-  <div className="marca">
-    <strong>JMFotografía</strong>
-  </div>
+      <header className="barra-navegacion">
+        <div className="marca">
+          <strong>JMFotografía</strong>
+        </div>
 
-  <nav className="menu">
-    {opciones.map((opcion) => (
-      <button
-        key={opcion.id}
-        className={
-          seccionActiva === opcion.id
-            ? "menu-opcion activa"
-            : "menu-opcion"
-        }
-        onClick={() => setSeccionActiva(opcion.id)}
-      >
-        {opcion.texto}
-      </button>
-    ))}
-  </nav>
+        <nav className="menu">
+          {opciones.map((opcion) => (
+            <button
+              key={opcion.id}
+              className={
+                seccionActiva === opcion.id
+                  ? "menu-opcion activa"
+                  : "menu-opcion"
+              }
+              onClick={() => setSeccionActiva(opcion.id)}
+            >
+              {opcion.texto}
+            </button>
+          ))}
+        </nav>
 
-  <div className="navegacion-usuario">
-    Administrador
-  </div>
-</header>
+        <div className="navegacion-usuario">
+          Administrador
+        </div>
+      </header>
 
 
       <main className="contenido">
-        <header className="encabezado">
-          <div>
-            <h1>
-              {seccionActiva === "dashboard"
-                ? "Panel principal"
-                : opciones.find((opcion) => opcion.id === seccionActiva)
-                    ?.texto}
-            </h1>
+        {seccionActiva !== "pedidos" && (
 
-            <p>Control de clientes, pedidos, pagos y entregas.</p>
-          </div>
 
-          <button className="boton-principal">+ Nuevo pedido</button>
-        </header>
-{seccionActiva === "dashboard" && (
-  <>
-    <section className="tarjetas">
-      <article className="tarjeta">
-        <span className="tarjeta-icono">👥</span>
 
-        <div>
-          <p>Clientes registrados</p>
-          <strong>128</strong>
-          <small>8 nuevos este mes</small>
-        </div>
-      </article>
+          <header className="encabezado">
+            {seccionActiva === "clientes" && mostrarHistorialCliente ? (
+              <div className="encabezado-contexto">
+                <h2>Historial del cliente</h2>
+                <p>Consulta los pedidos, pagos y trabajos realizados.</p>
+              </div>
+            ) : (
+              <>
+               {seccionActiva !== "dashboard" && (
+  <div>
+    <h1>
+      {opciones.find((opcion) => opcion.id === seccionActiva)?.texto}
+    </h1>
 
-      <article className="tarjeta">
-        <span className="tarjeta-icono">📸</span>
-
-        <div>
-          <p>Pedidos activos</p>
-          <strong>24</strong>
-          <small>6 pendientes de entrega</small>
-        </div>
-      </article>
-
-      <article className="tarjeta">
-        <span className="tarjeta-icono">💵</span>
-
-        <div>
-          <p>Ventas del mes</p>
-          <strong>{formatearDinero(3850000)}</strong>
-          <small>Información de prueba</small>
-        </div>
-      </article>
-
-      <article className="tarjeta">
-        <span className="tarjeta-icono">⚠️</span>
-
-        <div>
-          <p>Saldos pendientes</p>
-          <strong>{formatearDinero(680000)}</strong>
-          <small>12 pedidos con saldo</small>
-        </div>
-      </article>
-    </section>
-
-    <section className="panel">
-      <div className="panel-encabezado">
-        <div>
-          <h2>Pedidos recientes</h2>
-          <p>Últimos trabajos registrados en el sistema.</p>
-        </div>
-
-        <button className="boton-secundario">
-          Ver todos
-        </button>
-      </div>
-
-      <div className="tabla-contenedor">
-        <table className="tabla">
-          <thead>
-            <tr>
-              <th>Pedido</th>
-              <th>Cliente</th>
-              <th>Producto</th>
-              <th>Total</th>
-              <th>Saldo</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {pedidosRecientes.map((pedido) => (
-              <tr key={pedido.id}>
-                <td>
-                  <strong>{pedido.id}</strong>
-                </td>
-                <td>{pedido.cliente}</td>
-                <td>{pedido.producto}</td>
-                <td>{formatearDinero(pedido.total)}</td>
-                <td>{formatearDinero(pedido.saldo)}</td>
-                <td>
-                  <span
-                    className={`estado ${pedido.estado
-                      .toLowerCase()
-                      .replaceAll(" ", "-")}`}
-                  >
-                    {pedido.estado}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </>
+    <p>Control de clientes, pedidos, pagos y entregas.</p>
+  </div>
 )}
 
-{seccionActiva === "clientes" && <ClientesPage />}
-{seccionActiva === "productos" && <ProductosPage />}
+              </>
+            )}
+          </header>
 
-{seccionActiva !== "dashboard" &&
-  seccionActiva !== "clientes" &&
-  seccionActiva !== "productos" && (
-    <section className="panel pagina-construccion">
-      <span>🚧</span>
 
-      <h2>
-        Módulo de{" "}
-        {
-          opciones.find(
-            (opcion) => opcion.id === seccionActiva,
-          )?.texto
-        }
-      </h2>
 
-      <p>
-        Esta pantalla es parte del prototipo. La construiremos más
-        adelante.
+        )}
+     
+{seccionActiva === "dashboard" && (
+  <section className="inicio-dashboard">
+    <div className="inicio-bienvenida">
+      <span className="inicio-etiqueta">JM FOTOGRAFÍA</span>
+      <h1>Bienvenido a tu estudio</h1>
+      <p>Resumen general de la actividad de tu negocio.</p>
+    </div>
+
+    {errorDashboard && (
+      <p className="dashboard-error">{errorDashboard}</p>
+    )}
+
+    {cargandoDashboard ? (
+      <p className="dashboard-cargando">
+        Cargando estadísticas...
       </p>
-    </section>
-  )}
+    ) : (
+      <section className="tarjetas">
+        <article className="tarjeta">
+                    <span className="tarjeta-icono">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="10" cy="7" r="4" />
+                        <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </span>
+          <div>
+            <p>Clientes registrados</p>
+            <strong>{totalClientes}</strong>
+            <small>Clientes activos</small>
+          </div>
+        </article>
+
+        <article className="tarjeta">
+                    <span className="tarjeta-icono">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+                        <path d="M8 7l2-4h4l2 4" />
+                        <circle cx="12" cy="13" r="3" />
+                      </svg>
+                    </span>
+          <div>
+            <p>Pedidos en proceso</p>
+            <strong>{pedidosEnProceso}</strong>
+            <small>Recibidos y en producción</small>
+          </div>
+        </article>
+
+        <article className="tarjeta">
+                    <span className="tarjeta-icono">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20 12v9H4v-9" />
+                        <path d="M2 7h20v5H2z" />
+                        <path d="M12 7v14" />
+                        <path d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Z" />
+                        <path d="M12 7h4.5A2.5 2.5 0 1 0 14 4.5V7Z" />
+                      </svg>
+                    </span>
+          <div>
+            <p>Listos para entregar</p>
+            <strong>{pedidosListos}</strong>
+            <small>Pendientes de entrega</small>
+          </div>
+        </article>
+
+        <article className="tarjeta">
+                    <span className="tarjeta-icono">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="5" width="20" height="15" rx="2" />
+                        <path d="M2 9h20" />
+                        <path d="M16 14h.01" />
+                        <path d="M6 5V3h12v2" />
+                      </svg>
+                    </span>
+          <div>
+            <p>Cartera pendiente</p>
+            <strong>{formatearDinero(carteraPendiente)}</strong>
+            <small>Saldo de pedidos pendientes</small>
+          </div>
+        </article>
+      </section>
+    )}
+
+  </section>
+)}
+
+
+        {(seccionActiva === "clientes" || volverAHistorialCliente) && (
+          <div style={{ display: seccionActiva === "clientes" ? "block" : "none" }}>
+            <ClientesPage
+              onCrearPedido={(cliente) => {
+                setClienteParaNuevoPedido(cliente);
+                setSeccionActiva("pedidos");
+              }}
+              onMostrarHistorial={setMostrarHistorialCliente}
+              onAbrirPedido={(numeroPedido) => {
+                setVolverAHistorialCliente(true);
+                setPedidoNumeroInicial(numeroPedido);
+                setSeccionActiva("pedidos");
+              }}
+            />
+          </div>
+        )}
+        {seccionActiva === "pedidos" && (
+          <PedidosPage
+            pedidoNumeroInicial={pedidoNumeroInicial}
+            onPedidoInicialAbierto={() => setPedidoNumeroInicial(null)}
+            clienteInicial={clienteParaNuevoPedido}
+            onClienteInicialCargado={() => setClienteParaNuevoPedido(null)}
+            onCerrarDetalle={() => {
+              if (volverAHistorialCliente) {
+                setSeccionActiva("clientes");
+                setVolverAHistorialCliente(false);
+              }
+            }}
+          />
+        )}
+        {seccionActiva === "productos" && <ProductosPage />}
+
+        {seccionActiva !== "dashboard" &&
+          seccionActiva !== "clientes" &&
+          seccionActiva !== "pedidos" &&
+          seccionActiva !== "productos" && (
+            <section className="panel pagina-construccion">
+              <span>🚧</span>
+
+              <h2>
+                Módulo de{" "}
+                {
+                  opciones.find(
+                    (opcion) => opcion.id === seccionActiva,
+                  )?.texto
+                }
+              </h2>
+
+              <p>
+                Esta pantalla es parte del prototipo. La construiremos más
+                adelante.
+              </p>
+            </section>
+          )}
       </main>
     </div>
   );

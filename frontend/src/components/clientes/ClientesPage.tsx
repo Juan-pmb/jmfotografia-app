@@ -5,14 +5,13 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Search } from "lucide-react";
 import ClienteFicha from "./ClienteFicha";
 import ClienteHistorial from "./ClienteHistorial";
 import { formularioInicial } from "./data/datos";
-import { REGISTROS_POR_PAGINA } from "../../constants/config";
 import {
   consultarClientes,
   consultarClientePorId,
+  consultarPedidosCliente,
   registrarCliente,
   actualizarCliente,
   cambiarEstadoCliente,
@@ -23,6 +22,7 @@ import type {
   PedidoCliente
 } from "./types/tipos";
 import "./ClientesPage.css";
+import { useBloqueoScrollModal } from "../../hooks/useBloqueoScrollModal";
 
 function formatearDinero(valor: number) {
   return new Intl.NumberFormat("es-CO", {
@@ -32,7 +32,13 @@ function formatearDinero(valor: number) {
   }).format(valor);
 }
 
-function ClientesPage() {
+type ClientesPageProps = {
+  onMostrarHistorial: (mostrar: boolean) => void;
+  onAbrirPedido: (numeroPedido: string) => void;
+  onCrearPedido: (cliente: Cliente) => void;
+};
+
+function ClientesPage({ onMostrarHistorial, onAbrirPedido, onCrearPedido }: ClientesPageProps) {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
@@ -43,6 +49,9 @@ function ClientesPage() {
 
   const [clienteSeleccionado, setClienteSeleccionado] =
     useState<Cliente | null>(null);
+
+  const [pedidosClienteSeleccionado, setPedidosClienteSeleccionado] =
+    useState<PedidoCliente[]>([]);
 
   const [clienteEditando, setClienteEditando] =
     useState<Cliente | null>(null);
@@ -67,7 +76,8 @@ function ClientesPage() {
 
   const [estadoPendiente, setEstadoPendiente] = useState<boolean | null>(null);
 
-
+  // Bloqueo global del scroll cuando hay una ventana modal abierta
+useBloqueoScrollModal(modalAbierto);
 
   function solicitarCambioEstadoCliente() {
     if (!clienteSeleccionado || cambiandoEstado) return;
@@ -84,20 +94,22 @@ function ClientesPage() {
     try {
       setCambiandoEstado(true);
 
-      const clienteActualizado = await cambiarEstadoCliente(
+       await cambiarEstadoCliente(
         clienteSeleccionado.id,
         estadoPendiente,
       );
 
-      setClientes((anteriores) =>
-        anteriores.map((item) =>
-          item.id === clienteActualizado.id
-            ? { ...item, ...clienteActualizado }
-            : item,
-        ),
+      const clientesActualizados = await consultarClientes();
+
+      setClientes(clientesActualizados);
+
+      const clienteActualizadoCompleto = clientesActualizados.find(
+        (cliente) => cliente.id === clienteSeleccionado.id,
       );
 
-      setClienteSeleccionado(clienteActualizado);
+      if (clienteActualizadoCompleto) {
+        setClienteSeleccionado(clienteActualizadoCompleto);
+      }
       setConfirmacionEstadoAbierta(false);
       setEstadoPendiente(null);
     } catch (error) {
@@ -219,7 +231,6 @@ function ClientesPage() {
     }
   };
 
-  const pedidosClienteSeleccionado: PedidoCliente[] = [];
 
   function actualizarCampo(
     campo: keyof FormularioCliente,
@@ -285,29 +296,22 @@ function ClientesPage() {
 
       if (clienteEditando) {
 
-        const clienteActualizado =
-          await actualizarCliente(
-            clienteEditando.id,
-            formulario,
-          );
-
-        setClientes((anteriores) =>
-          anteriores.map((cliente) =>
-            cliente.id === clienteActualizado.id
-              ? clienteActualizado
-              : cliente,
-          ),
+        await actualizarCliente(
+          clienteEditando.id,
+          formulario,
         );
+
+        const clientesActualizados = await consultarClientes();
+
+        setClientes(clientesActualizados);
 
       } else {
 
-        const clienteRegistrado =
-          await registrarCliente(formulario);
+        await registrarCliente(formulario);
 
-        setClientes((anteriores) => [
-          clienteRegistrado,
-          ...anteriores,
-        ]);
+        const clientesActualizados = await consultarClientes();
+
+        setClientes(clientesActualizados);
 
       }
 
@@ -328,10 +332,12 @@ function ClientesPage() {
       <ClienteHistorial
         cliente={clienteSeleccionado}
         pedidos={pedidosClienteSeleccionado}
+        onAbrirPedido={onAbrirPedido}
         formatearDinero={formatearDinero}
         onVolver={() => {
           setMostrarHistorialCompleto(false);
           setClienteSeleccionado(null);
+          onMostrarHistorial(false);
         }}
       />
     );
@@ -341,7 +347,6 @@ function ClientesPage() {
     <section className="clientes-modulo">
       <div className="clientes-resumen">
         <article className="superficie tarjeta clientes-resumen-tarjeta">
-          <span>👥</span>
 
           <div>
             <p>Total de clientes</p>
@@ -350,7 +355,6 @@ function ClientesPage() {
         </article>
 
         <article className="superficie tarjeta clientes-resumen-tarjeta">
-          <span>🆕</span>
 
           <div>
             <p>Nuevos este mes</p>
@@ -359,7 +363,6 @@ function ClientesPage() {
         </article>
 
         <article className="superficie tarjeta clientes-resumen-tarjeta">
-          <span>💰</span>
 
           <div>
             <p>Saldo de clientes</p>
@@ -402,7 +405,8 @@ function ClientesPage() {
               <input
                 type="search"
                 value={busqueda}
-                onChange={(evento) => {setBusqueda(evento.target.value);
+                onChange={(evento) => {
+                  setBusqueda(evento.target.value);
                   setPaginaActual(1);
                 }}
                 placeholder="Buscar por nombre, celular, documento o correo"
@@ -525,18 +529,14 @@ function ClientesPage() {
                       <td>{cliente.cantidadPedidos}</td>
 
                       <td>{cliente.ultimaVisita}</td>
-
                       <td>
                         <strong
-                          className={
-                            cliente.saldoPendiente > 0
-                              ? "saldo-pendiente"
-                              : "saldo-cero"
-                          }
+                          className={`estado ${cliente.saldoPendiente > 0
+                            ? "estado--error"
+                            : "estado--exito"
+                            }`}
                         >
-                          {formatearDinero(
-                            cliente.saldoPendiente,
-                          )}
+                          {formatearDinero(cliente.saldoPendiente)}
                         </strong>
                       </td>
 
@@ -546,14 +546,21 @@ function ClientesPage() {
                           className="boton boton--secundario clientes-boton-ver"
                           onClick={async () => {
                             try {
-                              const clienteCompleto =
-                                await consultarClientePorId(cliente.id);
+                              const [clienteCompleto, pedidos] = await Promise.all([
+                                consultarClientePorId(cliente.id),
+                                consultarPedidosCliente(cliente.id),
+                              ]);
 
                               setClienteSeleccionado(clienteCompleto);
+                              setPedidosClienteSeleccionado(pedidos);
                               setMostrarHistorialCompleto(false);
                             } catch (error) {
                               console.error(error);
-                              alert("No fue posible cargar la información del cliente.");
+                              alert(
+                                error instanceof Error
+                                  ? error.message
+                                  : "No fue posible cargar la información del cliente.",
+                              );
                             }
                           }}
                         >
@@ -758,12 +765,14 @@ function ClientesPage() {
           cliente={clienteSeleccionado}
           pedidos={pedidosClienteSeleccionado}
           formatearDinero={formatearDinero}
+          onCrearPedido={onCrearPedido}
           onCerrar={() =>
             setClienteSeleccionado(null)
           }
-          onVerHistorial={() =>
-            setMostrarHistorialCompleto(true)
-          }
+          onVerHistorial={() => {
+            setMostrarHistorialCompleto(true);
+            onMostrarHistorial(true);
+          }}
 
           //EDITAR ONCLICK DESESTRUCTURACION:
           onEditar={() => {
@@ -788,7 +797,7 @@ function ClientesPage() {
 
       {confirmacionEstadoAbierta && estadoPendiente !== null && (
         <div
-          className="fondo-modal clientes-confirmacion-fondo"
+          className="fondo-modal confirmacion-fondo"
           onMouseDown={() => {
             if (!cambiandoEstado) {
               setConfirmacionEstadoAbierta(false);
@@ -797,13 +806,13 @@ function ClientesPage() {
           }}
         >
           <div
-            className="superficie  clientes-confirmacion"
+            className="superficie  confirmacion-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirmacion-estado-titulo"
             onMouseDown={(evento) => evento.stopPropagation()}
           >
-            <div className="clientes-confirmacion-icono">
+            <div className="confirmacion-icono">
               {estadoPendiente ? "✓" : "!"}
             </div>
 
@@ -817,13 +826,13 @@ function ClientesPage() {
                 : `¿Deseas desactivar a ${clienteSeleccionado?.nombres} ${clienteSeleccionado?.apellidos}?`}
             </p>
 
-            <p className="clientes-confirmacion-nota">
+            <p className="confirmacion-nota">
               {estadoPendiente
                 ? "El cliente volverá a estar activo. Su información se conservará."
                 : "El cliente quedará inactivo, pero su información e historial se conservarán."}
             </p>
 
-            <div className="clientes-confirmacion-acciones">
+            <div className="confirmacion-acciones">
               <button
                 type="button"
                 className="boton boton--secundario"
