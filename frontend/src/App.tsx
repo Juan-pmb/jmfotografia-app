@@ -26,54 +26,109 @@ function formatearDinero(valor: number) {
   }).format(valor);
 }
 
+function obtenerSeccionDesdeRuta(ruta: string): Seccion {
+  const rutas: Record<string, Seccion> = {
+    "/": "dashboard",
+    "/clientes": "clientes",
+    "/pedidos": "pedidos",
+    "/productos": "productos",
+    "/agenda": "agenda",
+    "/caja": "caja",
+    "/reportes": "reportes",
+  };
+
+  return rutas[ruta] ?? "dashboard";
+}
+
+function obtenerRutaDesdeSeccion(seccion: Seccion): string {
+  const rutas: Record<Seccion, string> = {
+    dashboard: "/",
+    clientes: "/clientes",
+    pedidos: "/pedidos",
+    productos: "/productos",
+    agenda: "/agenda",
+    caja: "/caja",
+    reportes: "/reportes",
+  };
+
+  return rutas[seccion];
+}
+
 function App() {
 
   const [clienteParaNuevoPedido, setClienteParaNuevoPedido] =
     useState<Cliente | null>(null);
 
   const [seccionActiva, setSeccionActiva] =
-    useState<Seccion>("dashboard");
+    useState<Seccion>(() =>
+      obtenerSeccionDesdeRuta(window.location.pathname)
+    );
 
-    useEffect(() => {
-  if (seccionActiva !== "dashboard") return;
-
-  let componenteActivo = true;
-
-  async function cargarDashboard() {
-    try {
-      setCargandoDashboard(true);
-      setErrorDashboard("");
-
-      const [clientesApi, pedidosApi] = await Promise.all([
-        consultarClientes(),
-        obtenerPedidos(),
-      ]);
-
-      if (componenteActivo) {
-        setTotalClientes(clientesApi.filter((cliente) => cliente.activo).length);
-        setPedidos(pedidosApi);
-      }
-    } catch (error) {
-      if (componenteActivo) {
-        setErrorDashboard(
-          error instanceof Error
-            ? error.message
-            : "No fue posible cargar las estadísticas."
-        );
-      }
-    } finally {
-      if (componenteActivo) {
-        setCargandoDashboard(false);
-      }
+    // Manejar la navegación del navegador (botones de atrás y adelante)
+  useEffect(() => {
+    function manejarNavegacion() {
+      setSeccionActiva(
+        obtenerSeccionDesdeRuta(window.location.pathname)
+      );
     }
+
+    window.addEventListener("popstate", manejarNavegacion);
+
+    return () => {
+      window.removeEventListener("popstate", manejarNavegacion);
+    };
+  }, []);
+
+  function navegarASeccion(seccion: Seccion) {
+    const nuevaRuta = obtenerRutaDesdeSeccion(seccion);
+
+    if (window.location.pathname !== nuevaRuta) {
+      window.history.pushState({}, "", nuevaRuta);
+    }
+
+    setSeccionActiva(seccion);
   }
 
-  void cargarDashboard();
+  useEffect(() => {
+    if (seccionActiva !== "dashboard") return;
 
-  return () => {
-    componenteActivo = false;
-  };
-}, [seccionActiva]);
+    let componenteActivo = true;
+
+    async function cargarDashboard() {
+      try {
+        setCargandoDashboard(true);
+        setErrorDashboard("");
+
+        const [clientesApi, pedidosApi] = await Promise.all([
+          consultarClientes(),
+          obtenerPedidos(),
+        ]);
+
+        if (componenteActivo) {
+          setTotalClientes(clientesApi.filter((cliente) => cliente.activo).length);
+          setPedidos(pedidosApi);
+        }
+      } catch (error) {
+        if (componenteActivo) {
+          setErrorDashboard(
+            error instanceof Error
+              ? error.message
+              : "No fue posible cargar las estadísticas."
+          );
+        }
+      } finally {
+        if (componenteActivo) {
+          setCargandoDashboard(false);
+        }
+      }
+    }
+
+    void cargarDashboard();
+
+    return () => {
+      componenteActivo = false;
+    };
+  }, [seccionActiva]);
 
   useEffect(() => {
     window.scrollTo({
@@ -92,27 +147,27 @@ function App() {
   const [volverAHistorialCliente, setVolverAHistorialCliente] = useState(false);
 
   const [totalClientes, setTotalClientes] = useState(0);
-const [pedidos, setPedidos] = useState<Pedido[]>([]);
-const [cargandoDashboard, setCargandoDashboard] = useState(false);
-const [errorDashboard, setErrorDashboard] = useState("");
+  const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [cargandoDashboard, setCargandoDashboard] = useState(false);
+  const [errorDashboard, setErrorDashboard] = useState("");
 
-const pedidosEnProceso = pedidos.filter(
-  (pedido) =>
-    pedido.estado === "RECIBIDO" ||
-    pedido.estado === "EN_PRODUCCION"
-).length;
-
-const pedidosListos = pedidos.filter(
-  (pedido) => pedido.estado === "LISTO_PARA_ENTREGAR"
-).length;
-
-const carteraPendiente = pedidos
-  .filter(
+  const pedidosEnProceso = pedidos.filter(
     (pedido) =>
-      pedido.estado !== "CANCELADO" &&
-      pedido.estado !== "ENTREGADO"
-  )
-  .reduce((total, pedido) => total + pedido.saldo, 0);
+      pedido.estado === "RECIBIDO" ||
+      pedido.estado === "EN_PRODUCCION"
+  ).length;
+
+  const pedidosListos = pedidos.filter(
+    (pedido) => pedido.estado === "LISTO_PARA_ENTREGAR"
+  ).length;
+
+  const carteraPendiente = pedidos
+    .filter(
+      (pedido) =>
+        pedido.estado !== "CANCELADO" &&
+        pedido.estado !== "ENTREGADO"
+    )
+    .reduce((total, pedido) => total + pedido.saldo, 0);
 
   const opciones: Array<{
     id: Seccion;
@@ -151,7 +206,7 @@ const carteraPendiente = pedidos
                   ? "menu-opcion activa"
                   : "menu-opcion"
               }
-              onClick={() => setSeccionActiva(opcion.id)}
+              onClick={() => navegarASeccion(opcion.id)}
             >
               {opcion.texto}
             </button>
@@ -177,15 +232,15 @@ const carteraPendiente = pedidos
               </div>
             ) : (
               <>
-               {seccionActiva !== "dashboard" && (
-  <div>
-    <h1>
-      {opciones.find((opcion) => opcion.id === seccionActiva)?.texto}
-    </h1>
+                {seccionActiva !== "dashboard" && (
+                  <div>
+                    <h1>
+                      {opciones.find((opcion) => opcion.id === seccionActiva)?.texto}
+                    </h1>
 
-    <p>Control de clientes, pedidos, pagos y entregas.</p>
-  </div>
-)}
+                    <p>Control de clientes, pedidos, pagos y entregas.</p>
+                  </div>
+                )}
 
               </>
             )}
@@ -194,97 +249,97 @@ const carteraPendiente = pedidos
 
 
         )}
-     
-{seccionActiva === "dashboard" && (
-  <section className="inicio-dashboard">
-    <div className="inicio-bienvenida">
-      <span className="inicio-etiqueta">JM FOTOGRAFÍA</span>
-      <h1>Bienvenido a tu estudio</h1>
-      <p>Resumen general de la actividad de tu negocio.</p>
-    </div>
 
-    {errorDashboard && (
-      <p className="dashboard-error">{errorDashboard}</p>
-    )}
+        {seccionActiva === "dashboard" && (
+          <section className="inicio-dashboard">
+            <div className="inicio-bienvenida">
+              <span className="inicio-etiqueta">JM FOTOGRAFÍA</span>
+              <h1>Bienvenido a tu estudio</h1>
+              <p>Resumen general de la actividad de tu negocio.</p>
+            </div>
 
-    {cargandoDashboard ? (
-      <p className="dashboard-cargando">
-        Cargando estadísticas...
-      </p>
-    ) : (
-      <section className="tarjetas">
-        <article className="tarjeta">
-                    <span className="tarjeta-icono">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="10" cy="7" r="4" />
-                        <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                      </svg>
-                    </span>
-          <div>
-            <p>Clientes registrados</p>
-            <strong>{totalClientes}</strong>
-            <small>Clientes activos</small>
-          </div>
-        </article>
+            {errorDashboard && (
+              <p className="dashboard-error">{errorDashboard}</p>
+            )}
 
-        <article className="tarjeta">
-                    <span className="tarjeta-icono">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
-                        <path d="M8 7l2-4h4l2 4" />
-                        <circle cx="12" cy="13" r="3" />
-                      </svg>
-                    </span>
-          <div>
-            <p>Pedidos en proceso</p>
-            <strong>{pedidosEnProceso}</strong>
-            <small>Recibidos y en producción</small>
-          </div>
-        </article>
+            {cargandoDashboard ? (
+              <p className="dashboard-cargando">
+                Cargando estadísticas...
+              </p>
+            ) : (
+              <section className="tarjetas">
+                <article className="tarjeta">
+                  <span className="tarjeta-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="10" cy="7" r="4" />
+                      <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p>Clientes registrados</p>
+                    <strong>{totalClientes}</strong>
+                    <small>Clientes activos</small>
+                  </div>
+                </article>
 
-        <article className="tarjeta">
-                    <span className="tarjeta-icono">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20 12v9H4v-9" />
-                        <path d="M2 7h20v5H2z" />
-                        <path d="M12 7v14" />
-                        <path d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Z" />
-                        <path d="M12 7h4.5A2.5 2.5 0 1 0 14 4.5V7Z" />
-                      </svg>
-                    </span>
-          <div>
-            <p>Listos para entregar</p>
-            <strong>{pedidosListos}</strong>
-            <small>Pendientes de entrega</small>
-          </div>
-        </article>
+                <article className="tarjeta">
+                  <span className="tarjeta-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+                      <path d="M8 7l2-4h4l2 4" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p>Pedidos en proceso</p>
+                    <strong>{pedidosEnProceso}</strong>
+                    <small>Recibidos y en producción</small>
+                  </div>
+                </article>
 
-        <article className="tarjeta">
-                    <span className="tarjeta-icono">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="2" y="5" width="20" height="15" rx="2" />
-                        <path d="M2 9h20" />
-                        <path d="M16 14h.01" />
-                        <path d="M6 5V3h12v2" />
-                      </svg>
-                    </span>
-          <div>
-            <p>Cartera pendiente</p>
-            <strong>{formatearDinero(carteraPendiente)}</strong>
-            <small>Saldo de pedidos pendientes</small>
-          </div>
-        </article>
-      </section>
-    )}
+                <article className="tarjeta">
+                  <span className="tarjeta-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 12v9H4v-9" />
+                      <path d="M2 7h20v5H2z" />
+                      <path d="M12 7v14" />
+                      <path d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7Z" />
+                      <path d="M12 7h4.5A2.5 2.5 0 1 0 14 4.5V7Z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p>Listos para entregar</p>
+                    <strong>{pedidosListos}</strong>
+                    <small>Pendientes de entrega</small>
+                  </div>
+                </article>
 
-  </section>
-)}
+                <article className="tarjeta">
+                  <span className="tarjeta-icono">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="5" width="20" height="15" rx="2" />
+                      <path d="M2 9h20" />
+                      <path d="M16 14h.01" />
+                      <path d="M6 5V3h12v2" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p>Cartera pendiente</p>
+                    <strong>{formatearDinero(carteraPendiente)}</strong>
+                    <small>Saldo de pedidos pendientes</small>
+                  </div>
+                </article>
+              </section>
+            )}
+
+          </section>
+        )}
 
 
         {(seccionActiva === "clientes" || volverAHistorialCliente) && (
@@ -292,13 +347,13 @@ const carteraPendiente = pedidos
             <ClientesPage
               onCrearPedido={(cliente) => {
                 setClienteParaNuevoPedido(cliente);
-                setSeccionActiva("pedidos");
+                navegarASeccion("pedidos");
               }}
               onMostrarHistorial={setMostrarHistorialCliente}
               onAbrirPedido={(numeroPedido) => {
                 setVolverAHistorialCliente(true);
                 setPedidoNumeroInicial(numeroPedido);
-                setSeccionActiva("pedidos");
+                navegarASeccion("pedidos");
               }}
             />
           </div>
@@ -311,7 +366,7 @@ const carteraPendiente = pedidos
             onClienteInicialCargado={() => setClienteParaNuevoPedido(null)}
             onCerrarDetalle={() => {
               if (volverAHistorialCliente) {
-                setSeccionActiva("clientes");
+                navegarASeccion("clientes");
                 setVolverAHistorialCliente(false);
               }
             }}
