@@ -1,30 +1,14 @@
-/*
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client.js";
-import path from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const databaseUrl =
-  process.env.DATABASE_URL ?? "file:./dev.db";
+const directorioActual = dirname(fileURLToPath(import.meta.url));
 
-const databasePath = databaseUrl.startsWith("file:")
-  ? databaseUrl.slice("file:".length)
-  : databaseUrl;
+const databasePath = resolve(directorioActual, "../../dev.db");
 
 const adapter = new PrismaBetterSqlite3({
-  url: databaseUrl.startsWith("file:")
-    ? path.resolve(process.cwd(), databasePath)
-    : databaseUrl,
-});
-
-export const prisma = new PrismaClient({
-  adapter,
-});  */
-
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-import { PrismaClient } from "../generated/prisma/client.js";
-
-const adapter = new PrismaBetterSqlite3({
-  url: "file:./dev.db",
+  url: databasePath,
 });
 
 export const prisma = new PrismaClient({
