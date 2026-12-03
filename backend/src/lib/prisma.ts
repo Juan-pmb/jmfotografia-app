@@ -1,11 +1,16 @@
+import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client.js";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const directorioActual = dirname(fileURLToPath(import.meta.url));
+const databaseUrl = process.env.DATABASE_URL;
 
-const databasePath = resolve(directorioActual, "../../dev.db");
+if (!databaseUrl) {
+  throw new Error("La variable DATABASE_URL no está configurada.");
+}
+
+const backendPath = resolve(process.cwd());
+const databasePath = resolve(backendPath, databaseUrl.replace(/^file:/, ""));
 
 const adapter = new PrismaBetterSqlite3({
   url: databasePath,
