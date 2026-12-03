@@ -30,3 +30,9 @@ select,
 textarea {
   font: inherit;
 }
+
+/* Superficies de formularios y ventanas modales en producción */
+.fondo-modal .superficie,
+.productos-modal-fondo .superficie {
+  background: rgba(38, 38, 44, 0.90);
+}
