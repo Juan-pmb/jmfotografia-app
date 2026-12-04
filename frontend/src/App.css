@@ -491,15 +491,17 @@ body.modal-abierta {
   overscroll-behavior: none;
 }
 
+
 /* FONDO EXCLUSIVO DEL INICIO */
 
 .aplicacion--inicio {
   background-image: url("/inicio-pug.webp");
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
-  background-size: cover;
+  background-size: 100% 100%;
   background-attachment: fixed;
 }
+
 
 
 /* INICIO - DASHBOARD JM FOTOGRAFÍA */
@@ -543,16 +545,17 @@ body.modal-abierta {
 
 
 
+
 /* DISTRIBUCIÓN DEL INICIO EN DOS MITADES */
 
 .inicio-dashboard {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  width: 50%;
-  max-width: 50%;
+  gap: 80px;
+  width: 48%;
+  max-width: 680px;
   margin-left: auto;
-  padding: 0 0 0 25px;
+  padding: 55px 0 0 20px;
   box-sizing: border-box;
 }
 
@@ -565,7 +568,7 @@ body.modal-abierta {
 .inicio-dashboard .tarjetas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
   width: 100%;
 }
 
@@ -574,6 +577,14 @@ body.modal-abierta {
 }
 
 /* Adaptación para pantallas pequeñas */
+@media (max-width: 1100px) {
+  .inicio-dashboard {
+    width: 50%;
+    max-width: 100%;
+    padding: 0 0 0 15px;
+  }
+}
+
 @media (max-width: 900px) {
   .inicio-dashboard {
     width: 100%;
@@ -593,6 +604,7 @@ body.modal-abierta {
     grid-template-columns: 1fr;
   }
 }
+
 
 /* INICIO: AJUSTE A LA ALTURA DE LA VENTANA */
 
