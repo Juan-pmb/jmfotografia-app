@@ -533,24 +533,32 @@ export default function PedidosPage({
         limpiarFormularioAbono();
     }, [pedidoSeleccionado?.id]);
 
-    const pedidosFiltrados = useMemo(() => {
-        const termino = busqueda.toLowerCase().trim();
 
-        return pedidos.filter((pedido) => {
-            const nombreCliente =
-                `${pedido.cliente.nombres} ${pedido.cliente.apellidos}`.toLowerCase();
+const pedidosFiltrados = useMemo(() => {
+    const termino = busqueda.toLowerCase().trim();
 
-            const coincideBusqueda =
-                pedido.numeroPedido.toLowerCase().includes(termino) ||
-                nombreCliente.includes(termino) ||
-                pedido.cliente.documento.includes(termino);
+    return pedidos.filter((pedido) => {
+        const nombreCliente =
+            `${pedido.cliente?.nombres ?? ""} ${pedido.cliente?.apellidos ?? ""}`.toLowerCase();
 
-            const coincideEstado =
-                filtroEstado === "TODOS" || pedido.estado === filtroEstado;
+        const documentoCliente =
+            (pedido.cliente?.documento ?? "").toLowerCase();
 
-            return coincideBusqueda && coincideEstado;
-        });
-    }, [pedidos, busqueda, filtroEstado]);
+        const numeroPedido =
+            (pedido.numeroPedido ?? "").toLowerCase();
+
+        const coincideBusqueda =
+            numeroPedido.includes(termino) ||
+            nombreCliente.includes(termino) ||
+            documentoCliente.includes(termino);
+
+        const coincideEstado =
+            filtroEstado === "TODOS" || pedido.estado === filtroEstado;
+
+        return coincideBusqueda && coincideEstado;
+    });
+}, [pedidos, busqueda, filtroEstado]);
+
 
     const totalPaginas = Math.max(
         1,
