@@ -534,30 +534,30 @@ export default function PedidosPage({
     }, [pedidoSeleccionado?.id]);
 
 
-const pedidosFiltrados = useMemo(() => {
-    const termino = busqueda.toLowerCase().trim();
+    const pedidosFiltrados = useMemo(() => {
+        const termino = busqueda.toLowerCase().trim();
 
-    return pedidos.filter((pedido) => {
-        const nombreCliente =
-            `${pedido.cliente?.nombres ?? ""} ${pedido.cliente?.apellidos ?? ""}`.toLowerCase();
+        return pedidos.filter((pedido) => {
+            const nombreCliente =
+                `${pedido.cliente?.nombres ?? ""} ${pedido.cliente?.apellidos ?? ""}`.toLowerCase();
 
-        const documentoCliente =
-            (pedido.cliente?.documento ?? "").toLowerCase();
+            const documentoCliente =
+                (pedido.cliente?.documento ?? "").toLowerCase();
 
-        const numeroPedido =
-            (pedido.numeroPedido ?? "").toLowerCase();
+            const numeroPedido =
+                (pedido.numeroPedido ?? "").toLowerCase();
 
-        const coincideBusqueda =
-            numeroPedido.includes(termino) ||
-            nombreCliente.includes(termino) ||
-            documentoCliente.includes(termino);
+            const coincideBusqueda =
+                numeroPedido.includes(termino) ||
+                nombreCliente.includes(termino) ||
+                documentoCliente.includes(termino);
 
-        const coincideEstado =
-            filtroEstado === "TODOS" || pedido.estado === filtroEstado;
+            const coincideEstado =
+                filtroEstado === "TODOS" || pedido.estado === filtroEstado;
 
-        return coincideBusqueda && coincideEstado;
-    });
-}, [pedidos, busqueda, filtroEstado]);
+            return coincideBusqueda && coincideEstado;
+        });
+    }, [pedidos, busqueda, filtroEstado]);
 
 
     const totalPaginas = Math.max(
@@ -757,11 +757,10 @@ const pedidosFiltrados = useMemo(() => {
                             <tr>
                                 <th>Pedido</th>
                                 <th>Cliente</th>
-                                <th>Fecha</th>
-                                <th>Entrega</th>
+                                <th>Descripción</th>
                                 <th>Estado</th>
                                 <th>Total</th>
-                                <th>Abonado</th>
+                                <th>Abono</th>
                                 <th>Saldo</th>
                                 <th className="tabla-columna-acciones">Acciones</th>
                             </tr>
@@ -773,11 +772,18 @@ const pedidosFiltrados = useMemo(() => {
                                     <td>
                                         <strong>{pedido.numeroPedido}</strong>
                                     </td>
+
                                     <td>
                                         {pedido.cliente.nombres} {pedido.cliente.apellidos}
                                     </td>
-                                    <td>{formatearFecha(pedido.fechaPedido)}</td>
-                                    <td>{formatearFecha(pedido.fechaEntrega)}</td>
+
+                                    <td
+                                        className="pedido-descripcion-tabla"
+                                        title={pedido.descripcion || "Sin descripción"}
+                                    >
+                                        {pedido.descripcion || "Sin descripción"}
+                                    </td>
+
                                     <td>
                                         <span
                                             className={`estado ${obtenerClaseEstado(pedido.estado)}`}
@@ -785,11 +791,12 @@ const pedidosFiltrados = useMemo(() => {
                                             {nombresEstado[pedido.estado]}
                                         </span>
                                     </td>
+
                                     <td>{formatearDinero(pedido.total)}</td>
                                     <td>{formatearDinero(pedido.totalAbonado)}</td>
                                     <td>{formatearDinero(pedido.saldo)}</td>
-                                    <td className="tabla-columna-acciones">
 
+                                    <td className="tabla-columna-acciones">
                                         <div className="pedidos-acciones tabla-acciones">
                                             <button
                                                 type="button"
@@ -852,7 +859,6 @@ const pedidosFiltrados = useMemo(() => {
                                                     </button>
                                                 )}
 
-
                                             {pedido.estado === "RECIBIDO" && (
                                                 <button
                                                     type="button"
@@ -881,9 +887,7 @@ const pedidosFiltrados = useMemo(() => {
                                                     </svg>
                                                 </button>
                                             )}
-
                                         </div>
-
                                     </td>
                                 </tr>
                             ))}
