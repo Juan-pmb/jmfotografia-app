@@ -183,26 +183,29 @@ useBloqueoScrollModal(modalAbierto);
     }).length;
   }, [clientes]);
 
+const clientesFiltrados = useMemo(() => {
+  const termino = busqueda.trim().toLowerCase();
 
-  const clientesFiltrados = useMemo(() => {
-    const termino = busqueda.trim().toLowerCase();
+  if (!termino) {
+    return clientes;
+  }
 
-    if (!termino) {
-      return clientes;
-    }
+  return clientes.filter((cliente) => {
+    const nombreCompleto =
+      `${cliente.nombres ?? ""} ${cliente.apellidos ?? ""}`.toLowerCase();
 
-    return clientes.filter((cliente) => {
-      const nombreCompleto =
-        `${cliente.nombres} ${cliente.apellidos}`.toLowerCase();
+    const telefono = (cliente.telefono ?? "").toLowerCase();
+    const documento = (cliente.documento ?? "").toLowerCase();
+    const correo = (cliente.correo ?? "").toLowerCase();
 
-      return (
-        nombreCompleto.includes(termino) ||
-        cliente.telefono.includes(termino) ||
-        cliente.documento.includes(termino) ||
-        cliente.correo.toLowerCase().includes(termino)
-      );
-    });
-  }, [busqueda, clientes]);
+    return (
+      nombreCompleto.includes(termino) ||
+      telefono.includes(termino) ||
+      documento.includes(termino) ||
+      correo.includes(termino)
+    );
+  });
+}, [busqueda, clientes]);
 
   //Paginación --FILTRADOS
   const REGISTROS_POR_PAGINA = 4;
