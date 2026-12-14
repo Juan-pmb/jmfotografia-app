@@ -32,6 +32,16 @@ const dinero = (valor: number) =>
 const errorTexto = (error: unknown) =>
   error instanceof Error ? error.message : "Ocurrió un error inesperado.";
 
+
+function formatearPrecio(valor: string): string {
+  const numeros = valor.replace(/\D/g, "");
+
+  if (!numeros) return "";
+
+  return Number(numeros).toLocaleString("es-CO");
+}
+
+
 export default function ProductosPage() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [busqueda, setBusqueda] = useState("");
@@ -67,11 +77,11 @@ export default function ProductosPage() {
   const [cambiandoEstado, setCambiandoEstado] = useState(false);
 
   // Bloqueo global del scroll cuando se abre cualquier modal
-useBloqueoScrollModal(
+  useBloqueoScrollModal(
     modalProducto ||
     Boolean(productoVariantes) ||
     confirmacionEstadoAbierta
-);
+  );
 
   const cargarProductos = useCallback(async () => {
     setCargando(true);
@@ -228,7 +238,9 @@ useBloqueoScrollModal(
     setVarianteEditar(variante);
     setNombreVariante(variante.nombre);
     setDescripcion(variante.descripcion ?? "");
-    setPrecio(String(variante.precioBase));
+    setPrecio(
+      formatearPrecio(String(variante.precioBase))
+    );
     setBajoPedido(variante.bajoPedido);
     setError("");
     setMensaje("");
@@ -239,7 +251,9 @@ useBloqueoScrollModal(
 
     if (!productoVariantes) return;
 
-    const precioNumero = Number(precio);
+    const precioNumero = Number(
+      precio.replace(/\D/g, "")
+    );
 
     if (!Number.isInteger(precioNumero) || precioNumero < 0) {
       setError("Ingresa un precio entero válido, igual o mayor a cero.");
@@ -630,10 +644,22 @@ useBloqueoScrollModal(
                   Descripción
                   <input className="campo" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={50} placeholder="Ej. 20 × 30 cm, interior azul o mug mágico" />
                 </label>
+
                 <label className="etiqueta-campo">
                   Precio base (COP)
-                  <input className="campo" type="number" min="0" step="1" value={precio} onChange={(e) => setPrecio(e.target.value)} required placeholder="15000" />
+                  <input
+                    className="campo"
+                    type="text"
+                    inputMode="numeric"
+                    value={precio ? `$ ${precio}` : ""}
+                    onChange={(e) =>
+                      setPrecio(formatearPrecio(e.target.value))
+                    }
+                    required
+                    placeholder="$ 15.000"
+                  />
                 </label>
+
                 <label className="variantes-checkbox">
                   <input className="campo" type="checkbox" checked={bajoPedido} onChange={(e) => setBajoPedido(e.target.checked)} />
                   Se fabrica bajo pedido

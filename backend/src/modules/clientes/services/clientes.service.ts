@@ -54,14 +54,14 @@ export class ClientesService {
 
     if (
       typeof nombres !== "string" ||
-      nombres.trim() === "" ||
-      typeof telefono !== "string" ||
-      telefono.trim() === ""
+      nombres.trim() === ""
     ) {
       throw new Error(
-        "Los nombres y el teléfono son obligatorios"
+        "Debes escribir el nombre del cliente."
       );
     }
+
+    const contactoValidado = validarContacto(telefono);
 
     const nombresFormateados = formatearTexto(nombres);
 
@@ -85,7 +85,7 @@ export class ClientesService {
           ? documento.trim()
           : null,
 
-      telefono: telefono.trim(),
+      telefono: contactoValidado,
 
       correo:
         typeof correo === "string" &&
@@ -215,4 +215,26 @@ export class ClientesService {
   }
 
 
+}
+
+
+function validarContacto(telefono: unknown): string {
+  if (typeof telefono !== "string" || !telefono.trim()) {
+    throw new Error(
+      "Debes escribir un teléfono o usuario de contacto."
+    );
+  }
+
+  const contacto = telefono.trim();
+
+  const esTelefono = /^\d+$/.test(contacto);
+  const esUsuario = /^@[a-zA-Z0-9._]+$/.test(contacto);
+
+  if (!esTelefono && !esUsuario) {
+    throw new Error(
+      "Contacto inválido. Escribe un número telefónico o un usuario como @fer_90."
+    );
+  }
+
+  return contacto;
 }

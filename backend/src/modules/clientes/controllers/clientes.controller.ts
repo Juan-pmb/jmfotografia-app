@@ -9,7 +9,6 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { ClientesService } from "../services/clientes.service.js";
 
 
-
 const service = new ClientesService();
 
 
@@ -153,8 +152,14 @@ export async function crearCliente(
 
     if (
       error instanceof Error &&
-      error.message ===
-      "Los nombres y el teléfono son obligatorios"
+      (
+        error.message ===
+        "Debes escribir el nombre del cliente." ||
+        error.message ===
+        "Debes escribir un teléfono o usuario de contacto." ||
+        error.message ===
+        "Contacto inválido. Escribe un número telefónico o un usuario como @fer_90."
+      )
     ) {
       res.status(400).json({
         mensaje: error.message,
@@ -221,25 +226,23 @@ export async function actualizarCliente(
           });
           return;
 
-        case "Los nombres y el teléfono son obligatorios":
+        case "Debes escribir el nombre del cliente.":
+        case "Debes escribir un teléfono o usuario de contacto.":
+        case "Contacto inválido. Escribe un número telefónico o un usuario como @fer_90.":
           res.status(400).json({
             mensaje: error.message,
           });
           return;
 
       }
-
-
-      if (esErrorDuplicado(error)) {
-        res.status(409).json({
-          mensaje: "Ya existe un cliente con ese teléfono o documento.",
-        });
-        return;
-      }
-
-
     }
-
+    
+    if (esErrorDuplicado(error)) {
+      res.status(409).json({
+        mensaje: "Ya existe un cliente con ese teléfono o documento.",
+      });
+      return;
+    }
     res.status(500).json({
       mensaje: "No fue posible actualizar el cliente",
     });

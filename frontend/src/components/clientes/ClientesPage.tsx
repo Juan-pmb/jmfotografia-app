@@ -254,81 +254,97 @@ const clientesFiltrados = useMemo(() => {
     setError("");
   }
 
-  async function guardarCliente(
-    evento: FormEvent<HTMLFormElement>,
-  ) {
-    evento.preventDefault();
 
-    if (!formulario.nombres.trim()) {
-      setError("Debes escribir el nombre del cliente.");
-      return;
-    }
+async function guardarCliente(
+  evento: FormEvent<HTMLFormElement>,
+) {
+  evento.preventDefault();
 
-    if (!formulario.telefono.trim()) {
-      setError("Debes escribir el número de celular.");
-      return;
-    }
+  if (!formulario.nombres.trim()) {
+    setError("Debes escribir el nombre del cliente.");
+    return;
+  }
 
-    const telefonoExiste = clientes.some(
+  const contacto = formulario.telefono.trim();
+
+  if (!contacto) {
+    setError("Debes escribir un teléfono o usuario de contacto.");
+    return;
+  }
+
+  // Acepta teléfonos numéricos o usuarios que comiencen con @.
+  const esTelefono = /^\d+$/.test(contacto);
+  const esUsuario = /^@[a-zA-Z0-9._]+$/.test(contacto);
+
+  if (!esTelefono && !esUsuario) {
+    setError(
+      "Contacto inválido. Escribe un número telefónico o un usuario como @fer_90."
+    );
+    return;
+  }
+
+  const contactoNormalizado = contacto.toLowerCase();
+
+  const contactoExiste = clientes.some(
+    (cliente) =>
+      cliente.telefono.trim().toLowerCase() === contactoNormalizado &&
+      cliente.id !== clienteEditando?.id,
+  );
+
+  if (contactoExiste) {
+    setError("Ya existe un cliente con ese contacto.");
+    return;
+  }
+
+  const documento = formulario.documento.trim();
+
+  const documentoExiste =
+    documento !== "" &&
+    clientes.some(
       (cliente) =>
-        cliente.telefono === formulario.telefono.trim() &&
+        cliente.documento === documento &&
         cliente.id !== clienteEditando?.id,
     );
 
-    if (telefonoExiste) {
-      setError("Ya existe un cliente con ese número de celular.");
-      return;
-    }
-
-    const documentoExiste =
-      formulario.documento.trim() !== "" &&
-      clientes.some(
-        (cliente) =>
-          cliente.documento === formulario.documento.trim() &&
-          cliente.id !== clienteEditando?.id,
-      );
-
-    if (documentoExiste) {
-      setError("Ya existe un cliente con ese documento.");
-      return;
-    }
-
-    try {
-      setGuardando(true);
-      setError("");
-
-      if (clienteEditando) {
-
-        await actualizarCliente(
-          clienteEditando.id,
-          formulario,
-        );
-
-        const clientesActualizados = await consultarClientes();
-
-        setClientes(clientesActualizados);
-
-      } else {
-
-        await registrarCliente(formulario);
-
-        const clientesActualizados = await consultarClientes();
-
-        setClientes(clientesActualizados);
-
-      }
-
-      cerrarFormulario();
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "No fue posible guardar el cliente.",
-      );
-    } finally {
-      setGuardando(false);
-    }
+  if (documentoExiste) {
+    setError("Ya existe un cliente con ese documento.");
+    return;
   }
+
+  try {
+    setGuardando(true);
+    setError("");
+
+    const datosCliente = {
+      ...formulario,
+      telefono: contacto,
+      documento,
+    };
+
+    if (clienteEditando) {
+      await actualizarCliente(
+        clienteEditando.id,
+        datosCliente,
+      );
+    } else {
+      await registrarCliente(datosCliente);
+    }
+
+    const clientesActualizados = await consultarClientes();
+    setClientes(clientesActualizados);
+
+    cerrarFormulario();
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : "No fue posible guardar el cliente.",
+    );
+  } finally {
+    setGuardando(false);
+  }
+}
+
 
   if (clienteSeleccionado && mostrarHistorialCompleto) {
     return (
@@ -479,7 +495,7 @@ const clientesFiltrados = useMemo(() => {
                 <thead>
                   <tr>
                     <th>Cliente</th>
-                    <th>Celular</th>
+                    <th>Contacto</th>
                     <th>Documento</th>
                     <th>Pedidos</th>
                     <th>Última visita</th>
@@ -659,23 +675,24 @@ const clientesFiltrados = useMemo(() => {
                   />
                 </label>
 
+
                 <label>
-                  Celular *
+                  Contacto *
                   <input
                     className="campo"
+                    type="text"
                     value={formulario.telefono}
                     onChange={(evento) =>
                       actualizarCampo(
                         "telefono",
-                        evento.target.value.replace(
-                          /\D/g,
-                          "",
-                        ),
+                        evento.target.value.trimStart(),
                       )
                     }
-                    inputMode="numeric"
+                    placeholder="Celular o usuario (@fer_90)"
+                    autoComplete="off"
                   />
                 </label>
+
 
                 <label>
                   Documento
